@@ -1,0 +1,38 @@
+{
+  "cases": [
+    {
+      "case_id": "missing_laptop_basic",
+      "title": "The Missing Laptop — Basic",
+      "travel_minutes": {"Cafe|Office": 25},
+      "claims": [
+        {"id": "A1", "witness": "Ani", "person": "Budi", "place": "Cafe", "time": 1200, "event": "Saw Budi at the cafe"},
+        {"id": "C1", "witness": "Cici", "person": "Budi", "place": "Office", "time": 1210, "event": "Saw Budi at the office"}
+      ],
+      "expected_conflict_pairs": [["A1", "C1"]]
+    },
+    {
+      "case_id": "missing_laptop_three_witnesses",
+      "title": "The Missing Laptop — Three Witnesses",
+      "travel_minutes": {"Cafe|Office": 25},
+      "claims": [
+        {"id": "A1", "witness": "Ani", "person": "Budi", "place": "Cafe", "time": 1200, "event": "Saw Budi at the cafe"},
+        {"id": "C1", "witness": "Cici", "person": "Budi", "place": "Office", "time": 1205, "event": "Saw Budi at the office"},
+        {"id": "D1", "witness": "Dodi", "person": "Budi", "place": "Office", "time": 1208, "event": "Saw Budi at the office entrance"}
+      ],
+      "expected_conflict_pairs": [["A1", "C1"], ["A1", "D1"]],
+      "expected_top_review_claims": ["A1"]
+    },
+    {
+      "case_id": "museum_after_hours",
+      "title": "The Museum After Hours",
+      "travel_minutes": {"Gallery|Parking": 12, "Gallery|Lobby": 5},
+      "claims": [
+        {"id": "M1", "witness": "Lina", "person": "Arif", "place": "Gallery", "time": 1305, "event": "Saw Arif in the gallery"},
+        {"id": "M2", "witness": "Rafi", "person": "Arif", "place": "Parking", "time": 1310, "event": "Saw Arif in the parking area"},
+        {"id": "M3", "witness": "Sari", "person": "Arif", "place": "Lobby", "time": 1312, "event": "Saw Arif in the lobby"},
+        {"id": "M4", "witness": "Tono", "person": "Arif", "place": "Gallery", "time": 1312, "event": "Saw Arif in the gallery"}
+      ],
+      "expected_conflict_pairs": [["M1", "M2"], ["M2", "M4"], ["M3", "M4"]]
+    }
+  ]
+}

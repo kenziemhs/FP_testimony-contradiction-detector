@@ -1,0 +1,348 @@
+{
+  "metrics": {
+    "cases": 3,
+    "expected_conflicts": 6,
+    "detected_conflicts": 6,
+    "true_positive": 6,
+    "false_positive": 0,
+    "false_negative": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "unsat_core_statement_and_rule_coverage": 1.0,
+    "ranking_priority_cases": 1,
+    "ranking_priority_top1_hits": 1,
+    "ranking_priority_top1_accuracy": 1.0,
+    "ranking_note": "This measures review priority by conflict degree, not truthfulness or likelihood of lying."
+  },
+  "cases": [
+    {
+      "case_id": "missing_laptop_basic",
+      "expected": 1,
+      "detected": 1,
+      "true_positive": 1,
+      "false_positive": 0,
+      "false_negative": 0,
+      "expected_conflict_pairs": [
+        [
+          "A1",
+          "C1"
+        ]
+      ],
+      "detected_conflict_pairs": [
+        [
+          "A1",
+          "C1"
+        ]
+      ]
+    },
+    {
+      "case_id": "missing_laptop_three_witnesses",
+      "expected": 2,
+      "detected": 2,
+      "true_positive": 2,
+      "false_positive": 0,
+      "false_negative": 0,
+      "expected_conflict_pairs": [
+        [
+          "A1",
+          "C1"
+        ],
+        [
+          "A1",
+          "D1"
+        ]
+      ],
+      "detected_conflict_pairs": [
+        [
+          "A1",
+          "C1"
+        ],
+        [
+          "A1",
+          "D1"
+        ]
+      ]
+    },
+    {
+      "case_id": "museum_after_hours",
+      "expected": 3,
+      "detected": 3,
+      "true_positive": 3,
+      "false_positive": 0,
+      "false_negative": 0,
+      "expected_conflict_pairs": [
+        [
+          "M1",
+          "M2"
+        ],
+        [
+          "M2",
+          "M4"
+        ],
+        [
+          "M3",
+          "M4"
+        ]
+      ],
+      "detected_conflict_pairs": [
+        [
+          "M1",
+          "M2"
+        ],
+        [
+          "M2",
+          "M4"
+        ],
+        [
+          "M3",
+          "M4"
+        ]
+      ]
+    }
+  ],
+  "report": {
+    "cases": [
+      {
+        "case_id": "missing_laptop_basic",
+        "title": "The Missing Laptop — Basic",
+        "claims": [
+          {
+            "id": "A1",
+            "witness": "Ani",
+            "person": "Budi",
+            "place": "Cafe",
+            "time": 1200,
+            "event": "Saw Budi at the cafe"
+          },
+          {
+            "id": "C1",
+            "witness": "Cici",
+            "person": "Budi",
+            "place": "Office",
+            "time": 1210,
+            "event": "Saw Budi at the office"
+          }
+        ],
+        "conflicts": [
+          {
+            "id": "missing_laptop_basic:A1:C1",
+            "case_id": "missing_laptop_basic",
+            "claim_ids": [
+              "A1",
+              "C1"
+            ],
+            "rule": "rule_R2_minimum_travel_time",
+            "unsat_core": [
+              "claim_A1",
+              "claim_C1",
+              "rule_R2_minimum_travel_time",
+              "statement_A1",
+              "statement_C1"
+            ],
+            "explanation": "Only 10 minutes separate the observations at Cafe and Office; the configured minimum travel time is 25 minutes."
+          }
+        ],
+        "review_priority_by_conflict_degree": [
+          {
+            "claim_id": "A1",
+            "conflict_degree": 1
+          },
+          {
+            "claim_id": "C1",
+            "conflict_degree": 1
+          }
+        ]
+      },
+      {
+        "case_id": "missing_laptop_three_witnesses",
+        "title": "The Missing Laptop — Three Witnesses",
+        "claims": [
+          {
+            "id": "A1",
+            "witness": "Ani",
+            "person": "Budi",
+            "place": "Cafe",
+            "time": 1200,
+            "event": "Saw Budi at the cafe"
+          },
+          {
+            "id": "C1",
+            "witness": "Cici",
+            "person": "Budi",
+            "place": "Office",
+            "time": 1205,
+            "event": "Saw Budi at the office"
+          },
+          {
+            "id": "D1",
+            "witness": "Dodi",
+            "person": "Budi",
+            "place": "Office",
+            "time": 1208,
+            "event": "Saw Budi at the office entrance"
+          }
+        ],
+        "conflicts": [
+          {
+            "id": "missing_laptop_three_witnesses:A1:C1",
+            "case_id": "missing_laptop_three_witnesses",
+            "claim_ids": [
+              "A1",
+              "C1"
+            ],
+            "rule": "rule_R2_minimum_travel_time",
+            "unsat_core": [
+              "claim_A1",
+              "claim_C1",
+              "rule_R2_minimum_travel_time",
+              "statement_A1",
+              "statement_C1"
+            ],
+            "explanation": "Only 5 minutes separate the observations at Cafe and Office; the configured minimum travel time is 25 minutes."
+          },
+          {
+            "id": "missing_laptop_three_witnesses:A1:D1",
+            "case_id": "missing_laptop_three_witnesses",
+            "claim_ids": [
+              "A1",
+              "D1"
+            ],
+            "rule": "rule_R2_minimum_travel_time",
+            "unsat_core": [
+              "claim_A1",
+              "claim_D1",
+              "rule_R2_minimum_travel_time",
+              "statement_A1",
+              "statement_D1"
+            ],
+            "explanation": "Only 8 minutes separate the observations at Cafe and Office; the configured minimum travel time is 25 minutes."
+          }
+        ],
+        "review_priority_by_conflict_degree": [
+          {
+            "claim_id": "A1",
+            "conflict_degree": 2
+          },
+          {
+            "claim_id": "C1",
+            "conflict_degree": 1
+          },
+          {
+            "claim_id": "D1",
+            "conflict_degree": 1
+          }
+        ]
+      },
+      {
+        "case_id": "museum_after_hours",
+        "title": "The Museum After Hours",
+        "claims": [
+          {
+            "id": "M1",
+            "witness": "Lina",
+            "person": "Arif",
+            "place": "Gallery",
+            "time": 1305,
+            "event": "Saw Arif in the gallery"
+          },
+          {
+            "id": "M2",
+            "witness": "Rafi",
+            "person": "Arif",
+            "place": "Parking",
+            "time": 1310,
+            "event": "Saw Arif in the parking area"
+          },
+          {
+            "id": "M3",
+            "witness": "Sari",
+            "person": "Arif",
+            "place": "Lobby",
+            "time": 1312,
+            "event": "Saw Arif in the lobby"
+          },
+          {
+            "id": "M4",
+            "witness": "Tono",
+            "person": "Arif",
+            "place": "Gallery",
+            "time": 1312,
+            "event": "Saw Arif in the gallery"
+          }
+        ],
+        "conflicts": [
+          {
+            "id": "museum_after_hours:M1:M2",
+            "case_id": "museum_after_hours",
+            "claim_ids": [
+              "M1",
+              "M2"
+            ],
+            "rule": "rule_R2_minimum_travel_time",
+            "unsat_core": [
+              "claim_M1",
+              "claim_M2",
+              "rule_R2_minimum_travel_time",
+              "statement_M1",
+              "statement_M2"
+            ],
+            "explanation": "Only 5 minutes separate the observations at Gallery and Parking; the configured minimum travel time is 12 minutes."
+          },
+          {
+            "id": "museum_after_hours:M2:M4",
+            "case_id": "museum_after_hours",
+            "claim_ids": [
+              "M2",
+              "M4"
+            ],
+            "rule": "rule_R2_minimum_travel_time",
+            "unsat_core": [
+              "claim_M2",
+              "claim_M4",
+              "rule_R2_minimum_travel_time",
+              "statement_M2",
+              "statement_M4"
+            ],
+            "explanation": "Only 2 minutes separate the observations at Parking and Gallery; the configured minimum travel time is 12 minutes."
+          },
+          {
+            "id": "museum_after_hours:M3:M4",
+            "case_id": "museum_after_hours",
+            "claim_ids": [
+              "M3",
+              "M4"
+            ],
+            "rule": "rule_R1_one_location_at_a_time",
+            "unsat_core": [
+              "claim_M3",
+              "claim_M4",
+              "rule_R1_one_location_at_a_time",
+              "statement_M3",
+              "statement_M4"
+            ],
+            "explanation": "Arif is reported at Lobby and Gallery at the same time (1312 minutes after midnight)."
+          }
+        ],
+        "review_priority_by_conflict_degree": [
+          {
+            "claim_id": "M2",
+            "conflict_degree": 2
+          },
+          {
+            "claim_id": "M4",
+            "conflict_degree": 2
+          },
+          {
+            "claim_id": "M1",
+            "conflict_degree": 1
+          },
+          {
+            "claim_id": "M3",
+            "conflict_degree": 1
+          }
+        ]
+      }
+    ]
+  }
+}
