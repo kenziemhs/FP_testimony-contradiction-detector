@@ -1,0 +1,9 @@
+.venv/
+.codex-finalizer/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+data/user_cases.json
+output/deck-build/

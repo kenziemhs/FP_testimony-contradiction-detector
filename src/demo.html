@@ -1,25 +1,219 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Testimony Contradiction Detector</title>
 <style>
 :root{--ink:#24231f;--muted:#6e6b63;--paper:#f3f0e5;--panel:#fffdf6;--line:#d8d2c3;--teal:#286b5a;--red:#a94d37}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Georgia,'Times New Roman',serif}
-header{padding:28px clamp(20px,6vw,88px) 22px;border-bottom:1px solid var(--line)}.eyebrow{font:700 12px/1.2 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}h1{font-size:clamp(30px,4vw,48px);line-height:1.05;margin:10px 0}header p{color:var(--muted);margin:0;max-width:760px}
-main{max-width:1200px;margin:auto;padding:28px clamp(18px,5vw,64px) 64px}.controls{display:grid;grid-template-columns:minmax(260px,1fr) auto;gap:16px;align-items:end;margin-bottom:20px}label{display:block;font:700 13px Arial,sans-serif;margin-bottom:7px}select,button{font:15px Arial,sans-serif;border-radius:4px;padding:12px 14px}select{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink)}button{border:0;background:var(--teal);color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.note{font:13px/1.45 Arial,sans-serif;color:var(--muted);margin:6px 0 20px}.summary{display:flex;gap:18px;flex-wrap:wrap;margin:18px 0 24px;font:700 13px Arial,sans-serif}.summary span{border-bottom:2px solid var(--teal);padding-bottom:4px}.layout{display:grid;grid-template-columns:1fr 1.1fr;gap:22px}.panel{background:var(--panel);border-top:3px solid var(--ink);padding:18px 20px;min-width:0}h2{font-size:23px;margin:0 0 12px}h3{font:700 13px Arial,sans-serif;margin:18px 0 8px}.claims{list-style:none;margin:0;padding:0}.claims li{border-top:1px solid var(--line);padding:11px 0}.claims strong{font:700 13px Arial,sans-serif}.claims small{display:block;color:var(--muted);font:13px Arial,sans-serif;margin-top:2px}.conflict{border-top:1px solid var(--line);padding:13px 0}.tag{font:700 11px Arial,sans-serif;color:var(--red);letter-spacing:.04em}.core{font:12px/1.5 Consolas,monospace;color:#4f4b43;overflow-wrap:anywhere}.priority{display:grid;grid-template-columns:1fr auto;gap:6px;font:14px Arial,sans-serif}.priority div{padding:7px 0;border-top:1px solid var(--line)}.warning{margin-top:18px;border-left:3px solid #c49743;padding:9px 12px;color:#62563c;font:13px/1.5 Arial,sans-serif}.empty{color:var(--muted)}footer{margin-top:26px;color:var(--muted);font:12px Arial,sans-serif}@media(max-width:760px){.controls,.layout{grid-template-columns:1fr}.controls button{width:100%}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif}
+header{padding:28px clamp(20px,6vw,88px) 22px;border-bottom:1px solid var(--line)}
+.eyebrow{font:700 12px/1.2 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+h1{font-size:clamp(30px,4vw,48px);line-height:1.05;margin:10px 0}
+header p{color:var(--muted);margin:0;max-width:760px}
+main{max-width:1200px;margin:auto;padding:28px clamp(18px,5vw,64px) 64px}
+.controls{display:grid;grid-template-columns:minmax(260px,1fr) auto;gap:16px;align-items:end;margin-bottom:20px}
+label{display:block;font:700 13px Arial,sans-serif;margin-bottom:7px}
+select,button,input{font:15px Arial,sans-serif;border-radius:4px;padding:11px 13px}
+select,input{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+button{border:0;background:var(--teal);color:white;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+button.secondary{background:transparent;color:var(--teal);border:1px solid var(--teal);padding:8px 11px}
+.note{font:13px/1.45 Arial,sans-serif;color:var(--muted);margin:6px 0 20px}
+.empty-state{margin:20px 0;padding:14px 16px;border-left:3px solid var(--teal);background:var(--panel);font:14px/1.5 Arial,sans-serif;color:var(--muted)}
+.summary{display:flex;gap:18px;flex-wrap:wrap;margin:18px 0 24px;font:700 13px Arial,sans-serif}
+.summary span{border-bottom:2px solid var(--teal);padding-bottom:4px}
+.layout{display:grid;grid-template-columns:1fr 1.1fr;gap:22px}
+.panel{background:var(--panel);border-top:3px solid var(--ink);padding:18px 20px;min-width:0}
+h2{font-size:23px;margin:0 0 12px}
+h3{font:700 13px Arial,sans-serif;margin:18px 0 8px}
+.add-case{margin:0 0 24px}
+.add-case summary{font:700 17px Arial,sans-serif;color:var(--teal);cursor:pointer}
+.add-case[open] summary{margin-bottom:14px}
+.add-case .note{margin:4px 0 16px}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.claim-input-row,.route-input-row{border-top:1px solid var(--line);padding:12px 0}
+.claim-input-row:first-child,.route-input-row:first-child{border-top:0}
+.claim-input-row .form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.claim-input-row .wide{grid-column:span 2}
+.row-actions{display:flex;justify-content:flex-end;margin-top:8px}
+.route-input-row{display:grid;grid-template-columns:1fr 1fr minmax(130px,.7fr) auto;gap:12px;align-items:end}
+.form-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+.form-status{font:13px/1.4 Arial,sans-serif;margin:0;color:var(--teal)}
+.form-status.error{color:var(--red)}
+.claims{list-style:none;margin:0;padding:0}
+.claims li{border-top:1px solid var(--line);padding:11px 0}
+.claims strong{font:700 13px Arial,sans-serif}
+.claims small{display:block;color:var(--muted);font:13px Arial,sans-serif;margin-top:2px}
+.conflict{border-top:1px solid var(--line);padding:13px 0}
+.tag{font:700 11px Arial,sans-serif;color:var(--red);letter-spacing:.04em}
+.core{font:12px/1.5 Consolas,monospace;color:#4f4b43;overflow-wrap:anywhere}
+.priority{display:grid;grid-template-columns:1fr auto;gap:6px;font:14px Arial,sans-serif}
+.priority div{padding:7px 0;border-top:1px solid var(--line)}
+.warning{margin-top:18px;border-left:3px solid #c49743;padding:9px 12px;color:#62563c;font:13px/1.5 Arial,sans-serif}
+.empty{color:var(--muted)}
+footer{margin-top:26px;color:var(--muted);font:12px Arial,sans-serif}
+@media(max-width:760px){.controls,.layout{grid-template-columns:1fr}.controls button{width:100%}.form-grid,.claim-input-row .form-grid{grid-template-columns:1fr 1fr}.claim-input-row .wide{grid-column:span 2}.route-input-row{grid-template-columns:1fr 1fr}.route-input-row label:nth-child(3){grid-column:span 2}}
 </style>
 </head>
 <body>
-<header><div class="eyebrow">Knowledge-based system · prototype</div><h1>Testimony Contradiction Detector</h1><p>Select a fictional case to check whether its structured claims can be true together. Each result shows the rule and statements that caused the conflict.</p></header>
-<main><div class="controls"><div><label for="caseSelect">Fictional case</label><select id="caseSelect"></select></div><button id="run">Analyze selected case</button></div><p class="note">The checker uses point observations and configured minimum travel times. Times are minutes after midnight.</p><div id="summary" class="summary"></div><div class="layout"><section class="panel"><h2>Statements</h2><div id="claims"></div></section><section class="panel"><h2>Detected conflicts</h2><div id="conflicts"></div><h3>Review priority by conflict degree</h3><div id="priority" class="priority"></div><div class="warning">Conflict degree is a review-priority cue. It does not establish which witness is truthful or lying.</div></section></div><footer>Fictional demonstration data · Z3 consistency checks with tracked assumptions</footer></main>
+<header><div class="eyebrow">Knowledge-based system · prototype</div><h1>Testimony Contradiction Detector</h1><p>Select a fictional case, then run the analysis to see whether its structured claims can be true together. Each result shows the rule and statements that caused the conflict.</p></header>
+<main>
+  <div class="controls">
+    <div><label for="caseSelect">Fictional case</label><select id="caseSelect"></select></div>
+    <button id="run" type="button" disabled>Analyze selected case</button>
+  </div>
+  <details class="panel add-case">
+    <summary>＋ Add a new fictional case</summary>
+    <p class="note">Add statements and optional minimum travel times. New cases are saved locally in <code>data/user_cases.json</code>.</p>
+    <form id="caseForm">
+      <label for="caseTitle">Case title</label>
+      <input id="caseTitle" name="title" maxlength="120" required placeholder="e.g. The Library Case">
+      <h3>Statements</h3>
+      <div id="claimFields"></div>
+      <button class="secondary" id="addClaim" type="button">＋ Add statement</button>
+      <h3>Minimum travel times</h3>
+      <p class="note">Optional. Add the minimum minutes required to travel between two places mentioned above.</p>
+      <div id="routeFields"></div>
+      <button class="secondary" id="addRoute" type="button">＋ Add travel rule</button>
+      <div class="form-actions">
+        <button id="saveCase" type="submit">Save case</button>
+        <p id="caseStatus" class="form-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </details>
+  <p class="note">The checker uses point observations and configured minimum travel times. Times are minutes after midnight.</p>
+  <p id="emptyState" class="empty-state" role="status">Choose a case above, then click <strong>Analyze selected case</strong> to display its results.</p>
+  <div id="results" hidden>
+    <div id="summary" class="summary"></div>
+    <div class="layout">
+      <section class="panel"><h2>Statements</h2><div id="claims"></div></section>
+      <section class="panel"><h2>Detected conflicts</h2><div id="conflicts"></div><h3>Review priority by conflict degree</h3><div id="priority" class="priority"></div><div class="warning">Conflict degree is a review-priority cue. It does not establish which witness is truthful or lying.</div></section>
+    </div>
+  </div>
+  <footer>Fictional demonstration data · Z3 consistency checks with tracked assumptions</footer>
+</main>
 <script>
-const sel=document.querySelector('#caseSelect'),run=document.querySelector('#run');let cases=[];
+const sel=document.querySelector('#caseSelect');
+const run=document.querySelector('#run');
+const caseForm=document.querySelector('#caseForm');
+const claimFields=document.querySelector('#claimFields');
+const routeFields=document.querySelector('#routeFields');
+const caseStatus=document.querySelector('#caseStatus');
+const results=document.querySelector('#results');
+const emptyState=document.querySelector('#emptyState');
+let cases=[];
+
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function load(){const r=await fetch('/api/cases');const d=await r.json();cases=d.cases;sel.innerHTML=cases.map((c,i)=>`<option value="${i}">${esc(c.title)}</option>`).join('');await analyze()}
-function drawClaims(claims){document.querySelector('#claims').innerHTML='<ul class="claims">'+claims.map(c=>`<li><strong>${esc(c.id)} · ${esc(c.witness)}</strong><small>${esc(c.event)} — ${esc(c.place)}, ${Math.floor(c.time/60).toString().padStart(2,'0')}:${(c.time%60).toString().padStart(2,'0')}</small></li>`).join('')+'</ul>'}
-function draw(report){drawClaims(report.claims);document.querySelector('#summary').innerHTML=`<span>${report.claims.length} statements</span><span>${report.conflicts.length} conflicts found</span><span>${new Set(report.conflicts.map(c=>c.rule)).size} rule type(s)</span>`;document.querySelector('#conflicts').innerHTML=report.conflicts.length?report.conflicts.map(x=>`<div class="conflict"><div class="tag">${esc(x.rule.replaceAll('_',' '))}</div><p>${esc(x.explanation)}</p><div class="core">Unsat core: ${x.unsat_core.map(esc).join(' · ')}</div></div>`).join(''):'<p class="empty">No contradiction found in this case.</p>';document.querySelector('#priority').innerHTML=report.review_priority_by_conflict_degree.map(x=>`<div>${esc(x.claim_id)}</div><div>${x.conflict_degree} conflict(s)</div>`).join('')}
-async function analyze(){run.disabled=true;run.textContent='Analyzing…';try{const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cases[Number(sel.value)])});const d=await r.json();if(!r.ok)throw Error(d.error);draw(d)}catch(e){document.querySelector('#conflicts').textContent=e.message}finally{run.disabled=false;run.textContent='Analyze selected case'}}
-run.addEventListener('click',analyze);sel.addEventListener('change',analyze);load();
+function addClaimRow(){
+  const row=document.createElement('div');
+  row.className='claim-input-row';
+  row.innerHTML='<div class="form-grid">'
+    +'<label>Claim ID<input name="id" required maxlength="32" pattern="[A-Za-z0-9_-]+" placeholder="A1"></label>'
+    +'<label>Witness<input name="witness" required maxlength="100" placeholder="Ani"></label>'
+    +'<label>Person observed<input name="person" required maxlength="100" placeholder="Budi"></label>'
+    +'<label>Location<input name="place" required maxlength="100" placeholder="Cafe"></label>'
+    +'<label>Time<input name="time" type="time" required value="20:00"></label>'
+    +'<label class="wide">What the witness says<input name="event" required maxlength="500" placeholder="Saw Budi at the cafe"></label>'
+    +'</div><div class="row-actions"><button class="secondary remove-row" type="button">Remove statement</button></div>';
+  row.querySelector('.remove-row').addEventListener('click',()=>{
+    if(claimFields.children.length<=2){setStatus('A case needs at least 2 statements.',true);return}
+    row.remove();
+  });
+  claimFields.append(row);
+}
+function addRouteRow(){
+  const row=document.createElement('div');
+  row.className='route-input-row';
+  row.innerHTML='<label>From<input name="place_a" maxlength="100" placeholder="Cafe"></label>'
+    +'<label>To<input name="place_b" maxlength="100" placeholder="Office"></label>'
+    +'<label>Minimum minutes<input name="minutes" type="number" min="1" max="1440" placeholder="25"></label>'
+    +'<button class="secondary remove-route" type="button">Remove</button>';
+  row.querySelector('.remove-route').addEventListener('click',()=>row.remove());
+  routeFields.append(row);
+}
+function setStatus(message,isError=false){caseStatus.textContent=message;caseStatus.classList.toggle('error',isError)}
+function clearAnalysis(){results.hidden=true;emptyState.hidden=false;emptyState.innerHTML='Choose a case above, then click <strong>Analyze selected case</strong> to display its results.';document.querySelector('#summary').replaceChildren();document.querySelector('#claims').replaceChildren();document.querySelector('#conflicts').replaceChildren();document.querySelector('#priority').replaceChildren()}
+function renderOptions(selectedIndex=0){
+  sel.innerHTML=cases.map((c,i)=>'<option value="'+i+'">'+esc(c.title)+'</option>').join('');
+  if(cases.length)sel.value=String(selectedIndex);
+  run.disabled=cases.length===0;
+}
+function drawClaims(claims){
+  document.querySelector('#claims').innerHTML='<ul class="claims">'+claims.map(c=>'<li><strong>'+esc(c.id)+' · '+esc(c.witness)+'</strong><small>'+esc(c.event)+' — '+esc(c.place)+', '+String(Math.floor(c.time/60)).padStart(2,'0')+':'+String(c.time%60).padStart(2,'0')+'</small></li>').join('')+'</ul>';
+}
+function draw(report){
+  results.hidden=false;emptyState.hidden=true;
+  drawClaims(report.claims);
+  document.querySelector('#summary').innerHTML='<span>'+report.claims.length+' statements</span><span>'+report.conflicts.length+' conflicts found</span><span>'+new Set(report.conflicts.map(c=>c.rule)).size+' rule type(s)</span>';
+  document.querySelector('#conflicts').innerHTML=report.conflicts.length?report.conflicts.map(x=>'<div class="conflict"><div class="tag">'+esc(x.rule.replaceAll('_',' '))+'</div><p>'+esc(x.explanation)+'</p><div class="core">Unsat core: '+x.unsat_core.map(esc).join(' · ')+'</div></div>').join(''):'<p class="empty">No contradiction found in this case.</p>';
+  document.querySelector('#priority').innerHTML=report.review_priority_by_conflict_degree.map(x=>'<div>'+esc(x.claim_id)+'</div><div>'+x.conflict_degree+' conflict(s)</div>').join('');
+}
+async function analyze(){
+  if(!cases.length||sel.value==='')return;
+  run.disabled=true;sel.disabled=true;run.textContent='Analyzing…';
+  try{
+    const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cases[Number(sel.value)])});
+    const report=await response.json();
+    if(!response.ok)throw Error(report.error||'Analysis failed.');
+    draw(report);
+  }catch(error){
+    results.hidden=false;emptyState.hidden=true;
+    document.querySelector('#conflicts').textContent=error.message;
+  }finally{
+    run.disabled=cases.length===0;sel.disabled=false;run.textContent='Analyze selected case';
+  }
+}
+function formPayload(){
+  const claims=[...claimFields.querySelectorAll('.claim-input-row')].map(row=>{
+    const get=name=>row.querySelector('[name="'+name+'"]').value.trim();
+    const [hour,minute]=get('time').split(':').map(Number);
+    return {id:get('id'),witness:get('witness'),person:get('person'),place:get('place'),time:hour*60+minute,event:get('event')};
+  });
+  const routes=[...routeFields.querySelectorAll('.route-input-row')].map(row=>{
+    const get=name=>row.querySelector('[name="'+name+'"]').value.trim();
+    return {place_a:get('place_a'),place_b:get('place_b'),minutes:get('minutes')===''?null:Number(get('minutes'))};
+  }).filter(route=>route.place_a||route.place_b||route.minutes!==null);
+  return {title:document.querySelector('#caseTitle').value.trim(),claims,routes};
+}
+async function load(){
+  try{
+    const response=await fetch('/api/cases');
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||'Could not load cases.');
+    cases=data.cases;
+    renderOptions();
+    clearAnalysis();
+  }catch(error){
+    emptyState.textContent='Could not load cases: '+error.message;
+    run.disabled=true;
+  }
+}
+document.querySelector('#addClaim').addEventListener('click',()=>addClaimRow());
+document.querySelector('#addRoute').addEventListener('click',()=>addRouteRow());
+run.addEventListener('click',analyze);
+sel.addEventListener('change',clearAnalysis);
+caseForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  setStatus('');
+  const saveButton=document.querySelector('#saveCase');
+  saveButton.disabled=true;
+  try{
+    const response=await fetch('/api/cases',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(formPayload())});
+    const result=await response.json();
+    if(!response.ok)throw Error(result.error||'Could not save the case.');
+    cases.push(result.case);
+    renderOptions(cases.length-1);
+    claimFields.replaceChildren();addClaimRow();addClaimRow();
+    routeFields.replaceChildren();addRouteRow();
+    document.querySelector('#caseTitle').value='';
+    clearAnalysis();
+    setStatus('Saved and selected. Click Analyze selected case to display its results.');
+  }catch(error){setStatus(error.message,true)}
+  finally{saveButton.disabled=false}
+});
+addClaimRow();addClaimRow();addRouteRow();clearAnalysis();load();
 </script>
-</body></html>
+</body>
+</html>
