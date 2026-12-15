@@ -2,43 +2,101 @@
   "cases": [
     {
       "case_id": "missing_laptop_basic",
-      "title": "The Missing Laptop — Basic",
+      "title": "The Missing Laptop: Basic",
       "claims": [
         {
           "id": "A1",
           "witness": "Ani",
-          "person": "Budi",
+          "type": "seen_at",
+          "subject": "Budi",
           "place": "Cafe",
-          "time": 1200,
-          "event": "Saw Budi at the cafe"
+          "time_range": [
+            1200,
+            1200
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 5,
+          "confidence": "sure",
+          "text": "I sat two tables away from Budi at the cafe at 20:00.",
+          "reliability": 0.75,
+          "p_false": 0.28110238217370453,
+          "status": "likely_true",
+          "kept_in_best_story": true,
+          "conflict_degree": 1
         },
         {
           "id": "C1",
           "witness": "Cici",
-          "person": "Budi",
+          "type": "seen_at",
+          "subject": "Budi",
           "place": "Office",
-          "time": 1210,
-          "event": "Saw Budi at the office"
+          "time_range": [
+            1210,
+            1210
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 80,
+          "confidence": "think",
+          "text": "I think I saw Budi across the office floor at 20:10.",
+          "reliability": 0.54,
+          "p_false": 0.7188976178262955,
+          "status": "likely_false",
+          "kept_in_best_story": false,
+          "conflict_degree": 1
         }
       ],
       "conflicts": [
         {
-          "id": "missing_laptop_basic:A1:C1",
-          "case_id": "missing_laptop_basic",
+          "id": "missing_laptop_basic:A1:C1:R2",
           "claim_ids": [
             "A1",
             "C1"
           ],
-          "rule": "rule_R2_minimum_travel_time",
+          "rule_code": "R2",
+          "rule": "rule_R2_travel_time_from_distance",
           "unsat_core": [
             "claim_A1",
             "claim_C1",
-            "rule_R2_minimum_travel_time",
+            "rule_R2_travel_time_from_distance",
             "statement_A1",
             "statement_C1"
           ],
-          "explanation": "Only 10 minutes separate the observations at Cafe and Office; the configured minimum travel time is 25 minutes."
+          "explanation": "Cafe to Office is 2000 m, so Budi needs at least 25 min (walk). Ani says at 20:00, Cici says at 20:10: not enough time.",
+          "self_contradiction": false
         }
+      ],
+      "witnesses": [
+        {
+          "name": "Cici",
+          "relation": "none",
+          "verdict": "mistaken",
+          "reason": "no_motive",
+          "lie_probability": 0.7188976178262955,
+          "claims": [
+            "C1"
+          ]
+        },
+        {
+          "name": "Ani",
+          "relation": "none",
+          "verdict": "consistent",
+          "reason": "no_false_claim",
+          "lie_probability": 0.28110238217370453,
+          "claims": [
+            "A1"
+          ]
+        }
+      ],
+      "most_likely_false": [
+        "C1"
       ],
       "review_priority_by_conflict_degree": [
         {
@@ -49,72 +107,184 @@
           "claim_id": "C1",
           "conflict_degree": 1
         }
-      ]
+      ],
+      "places": [
+        "Cafe",
+        "Office"
+      ],
+      "part_of": [],
+      "roads": [
+        [
+          "Cafe",
+          "Office",
+          2000
+        ]
+      ],
+      "travel_used": [
+        {
+          "subject": "Budi",
+          "from": "Cafe",
+          "to": "Office",
+          "meters": 2000,
+          "minutes": 25
+        }
+      ],
+      "pipeline": {
+        "ontology": "testimony.owl: 18 classes, 138 triples (rdflib + SPARQL)",
+        "prolog": "SWI-Prolog version 9.0.4 for x86_64-linux",
+        "solver": "Z3 (unsat cores + weighted MaxSAT)"
+      },
+      "rdf_export": "output/rdf/missing_laptop_basic.ttl"
     },
     {
       "case_id": "missing_laptop_three_witnesses",
-      "title": "The Missing Laptop — Three Witnesses",
+      "title": "The Missing Laptop: Three Witnesses",
       "claims": [
         {
           "id": "A1",
           "witness": "Ani",
-          "person": "Budi",
+          "type": "seen_at",
+          "subject": "Budi",
           "place": "Cafe",
-          "time": 1200,
-          "event": "Saw Budi at the cafe"
+          "time_range": [
+            1200,
+            1200
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 5,
+          "confidence": "sure",
+          "text": "Budi was with me at the cafe at 20:00.",
+          "reliability": 0.6,
+          "p_false": 0.6820047115987454,
+          "status": "likely_false",
+          "kept_in_best_story": false,
+          "conflict_degree": 2
         },
         {
           "id": "C1",
           "witness": "Cici",
-          "person": "Budi",
+          "type": "seen_at",
+          "subject": "Budi",
           "place": "Office",
-          "time": 1205,
-          "event": "Saw Budi at the office"
+          "time_range": [
+            1205,
+            1205
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 20,
+          "confidence": "sure",
+          "text": "I saw Budi at the office at 20:05.",
+          "reliability": 0.675,
+          "p_false": 0.3249753226723991,
+          "status": "likely_true",
+          "kept_in_best_story": true,
+          "conflict_degree": 1
         },
         {
           "id": "D1",
           "witness": "Dodi",
-          "person": "Budi",
+          "type": "seen_at",
+          "subject": "Budi",
           "place": "Office",
-          "time": 1208,
-          "event": "Saw Budi at the office entrance"
+          "time_range": [
+            1208,
+            1208
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 25,
+          "confidence": "think",
+          "text": "I think Budi passed the office entrance around 20:08.",
+          "reliability": 0.6075,
+          "p_false": 0.39245604090285846,
+          "status": "likely_true",
+          "kept_in_best_story": true,
+          "conflict_degree": 1
         }
       ],
       "conflicts": [
         {
-          "id": "missing_laptop_three_witnesses:A1:C1",
-          "case_id": "missing_laptop_three_witnesses",
+          "id": "missing_laptop_three_witnesses:A1:C1:R2",
           "claim_ids": [
             "A1",
             "C1"
           ],
-          "rule": "rule_R2_minimum_travel_time",
+          "rule_code": "R2",
+          "rule": "rule_R2_travel_time_from_distance",
           "unsat_core": [
             "claim_A1",
             "claim_C1",
-            "rule_R2_minimum_travel_time",
+            "rule_R2_travel_time_from_distance",
             "statement_A1",
             "statement_C1"
           ],
-          "explanation": "Only 5 minutes separate the observations at Cafe and Office; the configured minimum travel time is 25 minutes."
+          "explanation": "Cafe to Office is 2000 m, so Budi needs at least 25 min (walk). Ani says at 20:00, Cici says at 20:05: not enough time.",
+          "self_contradiction": false
         },
         {
-          "id": "missing_laptop_three_witnesses:A1:D1",
-          "case_id": "missing_laptop_three_witnesses",
+          "id": "missing_laptop_three_witnesses:A1:D1:R2",
           "claim_ids": [
             "A1",
             "D1"
           ],
-          "rule": "rule_R2_minimum_travel_time",
+          "rule_code": "R2",
+          "rule": "rule_R2_travel_time_from_distance",
           "unsat_core": [
             "claim_A1",
             "claim_D1",
-            "rule_R2_minimum_travel_time",
+            "rule_R2_travel_time_from_distance",
             "statement_A1",
             "statement_D1"
           ],
-          "explanation": "Only 8 minutes separate the observations at Cafe and Office; the configured minimum travel time is 25 minutes."
+          "explanation": "Cafe to Office is 2000 m, so Budi needs at least 25 min (walk). Ani says at 20:00, Dodi says at 20:08: not enough time.",
+          "self_contradiction": false
         }
+      ],
+      "witnesses": [
+        {
+          "name": "Ani",
+          "relation": "friend",
+          "verdict": "lying",
+          "reason": "personal_interest",
+          "lie_probability": 0.6820047115987454,
+          "claims": [
+            "A1"
+          ]
+        },
+        {
+          "name": "Dodi",
+          "relation": "none",
+          "verdict": "consistent",
+          "reason": "no_false_claim",
+          "lie_probability": 0.39245604090285846,
+          "claims": [
+            "D1"
+          ]
+        },
+        {
+          "name": "Cici",
+          "relation": "none",
+          "verdict": "consistent",
+          "reason": "no_false_claim",
+          "lie_probability": 0.3249753226723991,
+          "claims": [
+            "C1"
+          ]
+        }
+      ],
+      "most_likely_false": [
+        "A1"
       ],
       "review_priority_by_conflict_degree": [
         {
@@ -129,7 +299,34 @@
           "claim_id": "D1",
           "conflict_degree": 1
         }
-      ]
+      ],
+      "places": [
+        "Cafe",
+        "Office"
+      ],
+      "part_of": [],
+      "roads": [
+        [
+          "Cafe",
+          "Office",
+          2000
+        ]
+      ],
+      "travel_used": [
+        {
+          "subject": "Budi",
+          "from": "Cafe",
+          "to": "Office",
+          "meters": 2000,
+          "minutes": 25
+        }
+      ],
+      "pipeline": {
+        "ontology": "testimony.owl: 18 classes, 138 triples (rdflib + SPARQL)",
+        "prolog": "SWI-Prolog version 9.0.4 for x86_64-linux",
+        "solver": "Z3 (unsat cores + weighted MaxSAT)"
+      },
+      "rdf_export": "output/rdf/missing_laptop_three_witnesses.ttl"
     },
     {
       "case_id": "museum_after_hours",
@@ -138,92 +335,227 @@
         {
           "id": "M1",
           "witness": "Lina",
-          "person": "Arif",
+          "type": "seen_at",
+          "subject": "Arif",
           "place": "Gallery",
-          "time": 1305,
-          "event": "Saw Arif in the gallery"
+          "time_range": [
+            1305,
+            1305
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 20,
+          "confidence": "sure",
+          "text": "Arif was looking at the paintings in the gallery at 21:45.",
+          "reliability": 0.675,
+          "p_false": 0.3249753226723991,
+          "status": "likely_true",
+          "kept_in_best_story": true,
+          "conflict_degree": 1
         },
         {
           "id": "M2",
           "witness": "Rafi",
-          "person": "Arif",
+          "type": "seen_at",
+          "subject": "Arif",
           "place": "Parking",
-          "time": 1310,
-          "event": "Saw Arif in the parking area"
+          "time_range": [
+            1310,
+            1310
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 15,
+          "confidence": "sure",
+          "text": "My brother Arif was already waiting in the parking area at 21:50.",
+          "reliability": 0.54,
+          "p_false": 0.9711115645318608,
+          "status": "likely_false",
+          "kept_in_best_story": false,
+          "conflict_degree": 3
         },
         {
           "id": "M3",
           "witness": "Sari",
-          "person": "Arif",
+          "type": "seen_at",
+          "subject": "Arif",
           "place": "Lobby",
-          "time": 1312,
-          "event": "Saw Arif in the lobby"
+          "time_range": [
+            1311,
+            1313
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 40,
+          "confidence": "think",
+          "text": "I think I saw Arif in the lobby at around 21:52.",
+          "reliability": 0.54,
+          "p_false": 0.9418050654200673,
+          "status": "likely_false",
+          "kept_in_best_story": false,
+          "conflict_degree": 2
         },
         {
           "id": "M4",
           "witness": "Tono",
-          "person": "Arif",
+          "type": "seen_at",
+          "subject": "Arif",
           "place": "Gallery",
-          "time": 1312,
-          "event": "Saw Arif in the gallery"
+          "time_range": [
+            1312,
+            1312
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "cctv",
+          "observation_distance_m": null,
+          "confidence": "sure",
+          "text": "Gallery camera recorded Arif at 21:52.",
+          "reliability": 0.95,
+          "p_false": 0.058194934579932696,
+          "status": "likely_true",
+          "kept_in_best_story": true,
+          "conflict_degree": 2
         }
       ],
       "conflicts": [
         {
-          "id": "museum_after_hours:M1:M2",
-          "case_id": "museum_after_hours",
+          "id": "museum_after_hours:M1:M2:R2",
           "claim_ids": [
             "M1",
             "M2"
           ],
-          "rule": "rule_R2_minimum_travel_time",
+          "rule_code": "R2",
+          "rule": "rule_R2_travel_time_from_distance",
           "unsat_core": [
             "claim_M1",
             "claim_M2",
-            "rule_R2_minimum_travel_time",
+            "rule_R2_travel_time_from_distance",
             "statement_M1",
             "statement_M2"
           ],
-          "explanation": "Only 5 minutes separate the observations at Gallery and Parking; the configured minimum travel time is 12 minutes."
+          "explanation": "Gallery to Parking is 950 m, so Arif needs at least 12 min (walk). Lina says at 21:45, Rafi says at 21:50: not enough time.",
+          "self_contradiction": false
         },
         {
-          "id": "museum_after_hours:M2:M4",
-          "case_id": "museum_after_hours",
+          "id": "museum_after_hours:M2:M3:R2",
+          "claim_ids": [
+            "M2",
+            "M3"
+          ],
+          "rule_code": "R2",
+          "rule": "rule_R2_travel_time_from_distance",
+          "unsat_core": [
+            "claim_M2",
+            "claim_M3",
+            "rule_R2_travel_time_from_distance",
+            "statement_M2",
+            "statement_M3"
+          ],
+          "explanation": "Parking to Lobby is 1350 m, so Arif needs at least 17 min (walk). Rafi says at 21:50, Sari says between 21:51 and 21:53: not enough time.",
+          "self_contradiction": false
+        },
+        {
+          "id": "museum_after_hours:M2:M4:R2",
           "claim_ids": [
             "M2",
             "M4"
           ],
-          "rule": "rule_R2_minimum_travel_time",
+          "rule_code": "R2",
+          "rule": "rule_R2_travel_time_from_distance",
           "unsat_core": [
             "claim_M2",
             "claim_M4",
-            "rule_R2_minimum_travel_time",
+            "rule_R2_travel_time_from_distance",
             "statement_M2",
             "statement_M4"
           ],
-          "explanation": "Only 2 minutes separate the observations at Parking and Gallery; the configured minimum travel time is 12 minutes."
+          "explanation": "Parking to Gallery is 950 m, so Arif needs at least 12 min (walk). Rafi says at 21:50, Tono says at 21:52: not enough time.",
+          "self_contradiction": false
         },
         {
-          "id": "museum_after_hours:M3:M4",
-          "case_id": "museum_after_hours",
+          "id": "museum_after_hours:M3:M4:R2",
           "claim_ids": [
             "M3",
             "M4"
           ],
-          "rule": "rule_R1_one_location_at_a_time",
+          "rule_code": "R2",
+          "rule": "rule_R2_travel_time_from_distance",
           "unsat_core": [
             "claim_M3",
             "claim_M4",
-            "rule_R1_one_location_at_a_time",
+            "rule_R2_travel_time_from_distance",
             "statement_M3",
             "statement_M4"
           ],
-          "explanation": "Arif is reported at Lobby and Gallery at the same time (1312 minutes after midnight)."
+          "explanation": "Lobby to Gallery is 400 m, so Arif needs at least 5 min (walk). Sari says between 21:51 and 21:53, Tono says at 21:52: not enough time.",
+          "self_contradiction": false
         }
+      ],
+      "witnesses": [
+        {
+          "name": "Rafi",
+          "relation": "relative",
+          "verdict": "lying",
+          "reason": "personal_interest",
+          "lie_probability": 0.9711115645318608,
+          "claims": [
+            "M2"
+          ]
+        },
+        {
+          "name": "Sari",
+          "relation": "none",
+          "verdict": "mistaken",
+          "reason": "no_motive",
+          "lie_probability": 0.9418050654200673,
+          "claims": [
+            "M3"
+          ]
+        },
+        {
+          "name": "Lina",
+          "relation": "none",
+          "verdict": "consistent",
+          "reason": "no_false_claim",
+          "lie_probability": 0.3249753226723991,
+          "claims": [
+            "M1"
+          ]
+        },
+        {
+          "name": "Tono",
+          "relation": "none",
+          "verdict": "consistent",
+          "reason": "no_false_claim",
+          "lie_probability": 0.058194934579932696,
+          "claims": [
+            "M4"
+          ]
+        }
+      ],
+      "most_likely_false": [
+        "M2",
+        "M3"
       ],
       "review_priority_by_conflict_degree": [
         {
           "claim_id": "M2",
+          "conflict_degree": 3
+        },
+        {
+          "claim_id": "M3",
           "conflict_degree": 2
         },
         {
@@ -233,12 +565,719 @@
         {
           "claim_id": "M1",
           "conflict_degree": 1
+        }
+      ],
+      "places": [
+        "Gallery",
+        "Lobby",
+        "Museum",
+        "Parking"
+      ],
+      "part_of": [
+        [
+          "Gallery",
+          "Museum"
+        ],
+        [
+          "Lobby",
+          "Museum"
+        ]
+      ],
+      "roads": [
+        [
+          "Gallery",
+          "Parking",
+          950
+        ],
+        [
+          "Gallery",
+          "Lobby",
+          400
+        ]
+      ],
+      "travel_used": [
+        {
+          "subject": "Arif",
+          "from": "Gallery",
+          "to": "Lobby",
+          "meters": 400,
+          "minutes": 5
         },
         {
-          "claim_id": "M3",
+          "subject": "Arif",
+          "from": "Gallery",
+          "to": "Parking",
+          "meters": 950,
+          "minutes": 12
+        },
+        {
+          "subject": "Arif",
+          "from": "Lobby",
+          "to": "Parking",
+          "meters": 1350,
+          "minutes": 17
+        }
+      ],
+      "pipeline": {
+        "ontology": "testimony.owl: 18 classes, 138 triples (rdflib + SPARQL)",
+        "prolog": "SWI-Prolog version 9.0.4 for x86_64-linux",
+        "solver": "Z3 (unsat cores + weighted MaxSAT)"
+      },
+      "rdf_export": "output/rdf/museum_after_hours.ttl"
+    },
+    {
+      "case_id": "red_jacket_mall",
+      "title": "The Red Jacket at the Mall",
+      "claims": [
+        {
+          "id": "E1",
+          "witness": "Eka",
+          "type": "attribute",
+          "subject": "Doni",
+          "place": null,
+          "time_range": null,
+          "view": null,
+          "property": "jacketColor",
+          "value": "red",
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 5,
+          "confidence": "sure",
+          "text": "The man who took the phone wore a red jacket.",
+          "reliability": 0.75,
+          "p_false": 0.29859443999451146,
+          "status": "likely_true",
+          "kept_in_best_story": true,
+          "conflict_degree": 1
+        },
+        {
+          "id": "E2",
+          "witness": "Eka",
+          "type": "seen_at",
+          "subject": "Doni",
+          "place": "Store",
+          "time_range": [
+            1175,
+            1185
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 5,
+          "confidence": "sure",
+          "text": "Doni was at my counter some time between 19:35 and 19:45.",
+          "reliability": 0.75,
+          "p_false": 0.24992731117175176,
+          "status": "likely_true",
+          "kept_in_best_story": true,
+          "conflict_degree": 1
+        },
+        {
+          "id": "F1",
+          "witness": "Fajar",
+          "type": "attribute",
+          "subject": "Doni",
+          "place": null,
+          "time_range": null,
+          "view": null,
+          "property": "jacketColor",
+          "value": "blue",
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": null,
+          "confidence": "sure",
+          "text": "Doni wore his blue jacket the whole evening.",
+          "reliability": 0.6,
+          "p_false": 0.7014055600054885,
+          "status": "likely_false",
+          "kept_in_best_story": false,
+          "conflict_degree": 2
+        },
+        {
+          "id": "F2",
+          "witness": "Fajar",
+          "type": "absent",
+          "subject": "Doni",
+          "place": "Mall",
+          "time_range": null,
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": null,
+          "confidence": "sure",
+          "text": "Doni never went to the mall that night.",
+          "reliability": 0.6,
+          "p_false": 0.9743693115342799,
+          "status": "likely_false",
+          "kept_in_best_story": false,
+          "conflict_degree": 3
+        },
+        {
+          "id": "F3",
+          "witness": "Fajar",
+          "type": "attribute",
+          "subject": "Doni",
+          "place": null,
+          "time_range": null,
+          "view": null,
+          "property": "jacketColor",
+          "value": "red",
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": null,
+          "confidence": "think",
+          "text": "(second interview) He put on his red jacket before dinner, I think.",
+          "reliability": 0.54,
+          "p_false": 0.46008511544443426,
+          "status": "uncertain",
+          "kept_in_best_story": true,
+          "conflict_degree": 1
+        },
+        {
+          "id": "G1",
+          "witness": "Gita",
+          "type": "seen_at",
+          "subject": "Doni",
+          "place": "Entrance",
+          "time_range": [
+            1170,
+            1170
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "cctv",
+          "observation_distance_m": null,
+          "confidence": "sure",
+          "text": "Entrance camera shows Doni walking in at 19:30.",
+          "reliability": 0.95,
+          "p_false": 0.05002085562990517,
+          "status": "likely_true",
+          "kept_in_best_story": true,
+          "conflict_degree": 1
+        },
+        {
+          "id": "I1",
+          "witness": "Indra",
+          "type": "seen_at",
+          "subject": "Doni",
+          "place": "Parking",
+          "time_range": [
+            1190,
+            1190
+          ],
+          "view": "clear",
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 60,
+          "confidence": "think",
+          "text": "I saw Doni's face clearly in the parking lot at 19:50.",
+          "reliability": 0.54,
+          "p_false": 0.8846274358713289,
+          "status": "likely_false",
+          "kept_in_best_story": false,
+          "conflict_degree": 2
+        },
+        {
+          "id": "H1",
+          "witness": "Hadi",
+          "type": "condition",
+          "subject": null,
+          "place": "Parking",
+          "time_range": [
+            1170,
+            1230
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": "dark",
+          "source": "record",
+          "observation_distance_m": null,
+          "confidence": "sure",
+          "text": "Maintenance log: parking lights off from 19:30 to 20:30.",
+          "reliability": 0.9,
+          "p_false": 0.11537256412867111,
+          "status": "likely_true",
+          "kept_in_best_story": true,
           "conflict_degree": 1
         }
-      ]
+      ],
+      "conflicts": [
+        {
+          "id": "red_jacket_mall:E1:F1:R3",
+          "claim_ids": [
+            "E1",
+            "F1"
+          ],
+          "rule_code": "R3",
+          "rule": "rule_R3_functional_attribute",
+          "unsat_core": [
+            "claim_E1",
+            "claim_F1",
+            "rule_R3_functional_attribute"
+          ],
+          "explanation": "Doni's jacketColor cannot be both 'red' (Eka) and 'blue' (Fajar): the ontology defines jacketColor as a functional property.",
+          "self_contradiction": false
+        },
+        {
+          "id": "red_jacket_mall:E2:F2:R4",
+          "claim_ids": [
+            "E2",
+            "F2"
+          ],
+          "rule_code": "R4",
+          "rule": "rule_R4_absence_vs_sighting",
+          "unsat_core": [
+            "claim_E2",
+            "claim_F2",
+            "rule_R4_absence_vs_sighting"
+          ],
+          "explanation": "Fajar says Doni was NOT at Mall all day, but Eka saw Doni at Store between 19:35 and 19:45.",
+          "self_contradiction": false
+        },
+        {
+          "id": "red_jacket_mall:F1:F3:R3",
+          "claim_ids": [
+            "F1",
+            "F3"
+          ],
+          "rule_code": "R3",
+          "rule": "rule_R3_functional_attribute",
+          "unsat_core": [
+            "claim_F1",
+            "claim_F3",
+            "rule_R3_functional_attribute"
+          ],
+          "explanation": "Doni's jacketColor cannot be both 'blue' (Fajar) and 'red' (Fajar): the ontology defines jacketColor as a functional property.",
+          "self_contradiction": true
+        },
+        {
+          "id": "red_jacket_mall:F2:G1:R4",
+          "claim_ids": [
+            "F2",
+            "G1"
+          ],
+          "rule_code": "R4",
+          "rule": "rule_R4_absence_vs_sighting",
+          "unsat_core": [
+            "claim_F2",
+            "claim_G1",
+            "rule_R4_absence_vs_sighting"
+          ],
+          "explanation": "Fajar says Doni was NOT at Mall all day, but Gita saw Doni at Entrance at 19:30.",
+          "self_contradiction": false
+        },
+        {
+          "id": "red_jacket_mall:F2:I1:R4",
+          "claim_ids": [
+            "F2",
+            "I1"
+          ],
+          "rule_code": "R4",
+          "rule": "rule_R4_absence_vs_sighting",
+          "unsat_core": [
+            "claim_F2",
+            "claim_I1",
+            "rule_R4_absence_vs_sighting"
+          ],
+          "explanation": "Fajar says Doni was NOT at Mall all day, but Indra saw Doni at Parking at 19:50.",
+          "self_contradiction": false
+        },
+        {
+          "id": "red_jacket_mall:I1:H1:R5",
+          "claim_ids": [
+            "I1",
+            "H1"
+          ],
+          "rule_code": "R5",
+          "rule": "rule_R5_clear_view_needs_light",
+          "unsat_core": [
+            "claim_H1",
+            "claim_I1",
+            "rule_R5_clear_view_needs_light",
+            "statement_I1"
+          ],
+          "explanation": "Indra claims a clear view of Doni at Parking at 19:50, but Hadi says Parking was dark between 19:30 and 20:30.",
+          "self_contradiction": false
+        }
+      ],
+      "witnesses": [
+        {
+          "name": "Fajar",
+          "relation": "friend",
+          "verdict": "lying",
+          "reason": "self_contradiction",
+          "lie_probability": 0.9743693115342799,
+          "claims": [
+            "F1",
+            "F2",
+            "F3"
+          ]
+        },
+        {
+          "name": "Indra",
+          "relation": "none",
+          "verdict": "mistaken",
+          "reason": "no_motive",
+          "lie_probability": 0.8846274358713289,
+          "claims": [
+            "I1"
+          ]
+        },
+        {
+          "name": "Eka",
+          "relation": "none",
+          "verdict": "consistent",
+          "reason": "no_false_claim",
+          "lie_probability": 0.29859443999451146,
+          "claims": [
+            "E1",
+            "E2"
+          ]
+        },
+        {
+          "name": "Hadi",
+          "relation": "none",
+          "verdict": "consistent",
+          "reason": "no_false_claim",
+          "lie_probability": 0.11537256412867111,
+          "claims": [
+            "H1"
+          ]
+        },
+        {
+          "name": "Gita",
+          "relation": "none",
+          "verdict": "consistent",
+          "reason": "no_false_claim",
+          "lie_probability": 0.05002085562990517,
+          "claims": [
+            "G1"
+          ]
+        }
+      ],
+      "most_likely_false": [
+        "F2",
+        "I1",
+        "F1"
+      ],
+      "review_priority_by_conflict_degree": [
+        {
+          "claim_id": "F2",
+          "conflict_degree": 3
+        },
+        {
+          "claim_id": "F1",
+          "conflict_degree": 2
+        },
+        {
+          "claim_id": "I1",
+          "conflict_degree": 2
+        },
+        {
+          "claim_id": "E1",
+          "conflict_degree": 1
+        },
+        {
+          "claim_id": "E2",
+          "conflict_degree": 1
+        },
+        {
+          "claim_id": "F3",
+          "conflict_degree": 1
+        },
+        {
+          "claim_id": "G1",
+          "conflict_degree": 1
+        },
+        {
+          "claim_id": "H1",
+          "conflict_degree": 1
+        }
+      ],
+      "places": [
+        "Apartment",
+        "Entrance",
+        "Mall",
+        "Parking",
+        "Store"
+      ],
+      "part_of": [
+        [
+          "Store",
+          "Mall"
+        ],
+        [
+          "Entrance",
+          "Mall"
+        ],
+        [
+          "Parking",
+          "Mall"
+        ]
+      ],
+      "roads": [
+        [
+          "Entrance",
+          "Store",
+          100
+        ],
+        [
+          "Entrance",
+          "Parking",
+          150
+        ],
+        [
+          "Apartment",
+          "Entrance",
+          3000
+        ]
+      ],
+      "travel_used": [
+        {
+          "subject": "Doni",
+          "from": "Entrance",
+          "to": "Parking",
+          "meters": 150,
+          "minutes": 2
+        },
+        {
+          "subject": "Doni",
+          "from": "Entrance",
+          "to": "Store",
+          "meters": 100,
+          "minutes": 2
+        },
+        {
+          "subject": "Doni",
+          "from": "Parking",
+          "to": "Store",
+          "meters": 250,
+          "minutes": 4
+        }
+      ],
+      "pipeline": {
+        "ontology": "testimony.owl: 18 classes, 138 triples (rdflib + SPARQL)",
+        "prolog": "SWI-Prolog version 9.0.4 for x86_64-linux",
+        "solver": "Z3 (unsat cores + weighted MaxSAT)"
+      },
+      "rdf_export": "output/rdf/red_jacket_mall.ttl"
+    },
+    {
+      "case_id": "quiet_evening",
+      "title": "A Quiet Evening (no contradictions)",
+      "claims": [
+        {
+          "id": "L1",
+          "witness": "Maya",
+          "type": "seen_at",
+          "subject": "Lia",
+          "place": "Library",
+          "time_range": [
+            1080,
+            1110
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 10,
+          "confidence": "sure",
+          "text": "Lia studied in the library from 18:00 to 18:30.",
+          "reliability": 0.75,
+          "p_false": 0.24992731117175176,
+          "status": "likely_true",
+          "kept_in_best_story": true,
+          "conflict_degree": 0
+        },
+        {
+          "id": "L2",
+          "witness": "Nico",
+          "type": "seen_at",
+          "subject": "Lia",
+          "place": "Cafe",
+          "time_range": [
+            1140,
+            1140
+          ],
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 5,
+          "confidence": "sure",
+          "text": "Lia met me at the cafe at 19:00.",
+          "reliability": 0.6,
+          "p_false": 0.40011163113600173,
+          "status": "likely_true",
+          "kept_in_best_story": true,
+          "conflict_degree": 0
+        },
+        {
+          "id": "L3",
+          "witness": "Maya",
+          "type": "attribute",
+          "subject": "Lia",
+          "place": null,
+          "time_range": null,
+          "view": null,
+          "property": "carriedItem",
+          "value": "laptop",
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 10,
+          "confidence": "sure",
+          "text": "She had her laptop with her.",
+          "reliability": 0.75,
+          "p_false": 0.24992731117175176,
+          "status": "likely_true",
+          "kept_in_best_story": true,
+          "conflict_degree": 0
+        },
+        {
+          "id": "L4",
+          "witness": "Oki",
+          "type": "attribute",
+          "subject": "Lia",
+          "place": null,
+          "time_range": null,
+          "view": null,
+          "property": "carriedItem",
+          "value": "umbrella",
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": 20,
+          "confidence": "think",
+          "text": "She was carrying an umbrella.",
+          "reliability": 0.6075,
+          "p_false": 0.39245604090285846,
+          "status": "likely_true",
+          "kept_in_best_story": true,
+          "conflict_degree": 0
+        },
+        {
+          "id": "L5",
+          "witness": "Oki",
+          "type": "absent",
+          "subject": "Lia",
+          "place": "Gym",
+          "time_range": null,
+          "view": null,
+          "property": null,
+          "value": null,
+          "condition": null,
+          "source": "eyewitness",
+          "observation_distance_m": null,
+          "confidence": "sure",
+          "text": "Lia did not come to the gym that night.",
+          "reliability": 0.75,
+          "p_false": 0.24992731117175176,
+          "status": "likely_true",
+          "kept_in_best_story": true,
+          "conflict_degree": 0
+        }
+      ],
+      "conflicts": [],
+      "witnesses": [
+        {
+          "name": "Maya",
+          "relation": "none",
+          "verdict": "consistent",
+          "reason": "no_false_claim",
+          "lie_probability": 0.0,
+          "claims": [
+            "L1",
+            "L3"
+          ]
+        },
+        {
+          "name": "Nico",
+          "relation": "friend",
+          "verdict": "consistent",
+          "reason": "no_false_claim",
+          "lie_probability": 0.0,
+          "claims": [
+            "L2"
+          ]
+        },
+        {
+          "name": "Oki",
+          "relation": "none",
+          "verdict": "consistent",
+          "reason": "no_false_claim",
+          "lie_probability": 0.0,
+          "claims": [
+            "L4",
+            "L5"
+          ]
+        }
+      ],
+      "most_likely_false": [],
+      "review_priority_by_conflict_degree": [
+        {
+          "claim_id": "L1",
+          "conflict_degree": 0
+        },
+        {
+          "claim_id": "L2",
+          "conflict_degree": 0
+        },
+        {
+          "claim_id": "L3",
+          "conflict_degree": 0
+        },
+        {
+          "claim_id": "L4",
+          "conflict_degree": 0
+        },
+        {
+          "claim_id": "L5",
+          "conflict_degree": 0
+        }
+      ],
+      "places": [
+        "Cafe",
+        "Gym",
+        "Library"
+      ],
+      "part_of": [],
+      "roads": [
+        [
+          "Library",
+          "Cafe",
+          1200
+        ],
+        [
+          "Cafe",
+          "Gym",
+          800
+        ]
+      ],
+      "travel_used": [
+        {
+          "subject": "Lia",
+          "from": "Cafe",
+          "to": "Library",
+          "meters": 1200,
+          "minutes": 15
+        }
+      ],
+      "pipeline": {
+        "ontology": "testimony.owl: 18 classes, 138 triples (rdflib + SPARQL)",
+        "prolog": "SWI-Prolog version 9.0.4 for x86_64-linux",
+        "solver": "Z3 (unsat cores + weighted MaxSAT)"
+      },
+      "rdf_export": "output/rdf/quiet_evening.ttl"
     }
   ]
 }

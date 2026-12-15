@@ -1,0 +1,66 @@
+@prefix : <https://example.org/testimony#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:missing_laptop_three_witnesses_case_ a :Case ;
+    rdfs:label "The Missing Laptop: Three Witnesses" ;
+    :hasClaim :missing_laptop_three_witnesses_claim_A1,
+        :missing_laptop_three_witnesses_claim_C1,
+        :missing_laptop_three_witnesses_claim_D1 .
+
+:missing_laptop_three_witnesses_claim_A1 a :LikelyFalseClaim,
+        :SightingClaim ;
+    :aboutPerson :missing_laptop_three_witnesses_person_Budi ;
+    :atLocation :missing_laptop_three_witnesses_loc_Cafe ;
+    :claimText "Budi was with me at the cafe at 20:00." ;
+    :conflictsWith :missing_laptop_three_witnesses_claim_C1,
+        :missing_laptop_three_witnesses_claim_D1 ;
+    :falseProbability 0.682 ;
+    :hasSource :eyewitness ;
+    :madeBy :missing_laptop_three_witnesses_person_Ani ;
+    :reliability 0.6 ;
+    :timeFrom 1200 ;
+    :timeTo 1200 .
+
+:missing_laptop_three_witnesses_loc_Cafe a :Location ;
+    :roadTo :missing_laptop_three_witnesses_loc_Office .
+
+:missing_laptop_three_witnesses_person_Ani a :LikelyLiar,
+        :Witness ;
+    :hasRelation :friend ;
+    :verdictReason "personal_interest" .
+
+:missing_laptop_three_witnesses_person_Cici a :ConsistentWitness,
+        :Witness ;
+    :hasRelation :none ;
+    :verdictReason "no_false_claim" .
+
+:missing_laptop_three_witnesses_person_Dodi a :ConsistentWitness,
+        :Witness ;
+    :hasRelation :none ;
+    :verdictReason "no_false_claim" .
+
+:missing_laptop_three_witnesses_claim_C1 a :SightingClaim ;
+    :aboutPerson :missing_laptop_three_witnesses_person_Budi ;
+    :atLocation :missing_laptop_three_witnesses_loc_Office ;
+    :claimText "I saw Budi at the office at 20:05." ;
+    :falseProbability 0.325 ;
+    :hasSource :eyewitness ;
+    :madeBy :missing_laptop_three_witnesses_person_Cici ;
+    :reliability 0.675 ;
+    :timeFrom 1205 ;
+    :timeTo 1205 .
+
+:missing_laptop_three_witnesses_claim_D1 a :SightingClaim ;
+    :aboutPerson :missing_laptop_three_witnesses_person_Budi ;
+    :atLocation :missing_laptop_three_witnesses_loc_Office ;
+    :claimText "I think Budi passed the office entrance around 20:08." ;
+    :falseProbability 0.3925 ;
+    :hasSource :eyewitness ;
+    :madeBy :missing_laptop_three_witnesses_person_Dodi ;
+    :reliability 0.6075 ;
+    :timeFrom 1208 ;
+    :timeTo 1208 .
+
+:missing_laptop_three_witnesses_loc_Office a :Location .
+

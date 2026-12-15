@@ -1,25 +1,33 @@
-# Domain rules and scope
+# Domain rules, weights and assumptions
 
-## Represented facts
+## Facts
 
-Each claim records a witness, a place, a point in time (minutes after midnight), and a described event. This first prototype uses point observations, one calendar day per case, and named locations. Claims are inputs, not facts that the system has independently verified.
+Each claim records a witness, a claim type (`seen_at`, `absent`, `attribute`, `condition`) and the fields that type needs. Time is optional: exact, a range, or missing. Claims are inputs to test, not verified facts.
 
-## Rules implemented in the prototype
+## Contradiction rules
 
-**R1 — One location at a time.** A person cannot occupy two distinct locations at the same instant. For two claims about the same person, if their times are equal and their locations differ, the pair is inconsistent.
+- **R1, one location at a time:** the same person cannot be at two places that do not contain each other at the same minute. Used when no road connects the places.
+- **R2, travel time from distance:** for two sightings of the same person, the time between them must be at least shortest_road_metres / speed. Prolog computes the shortest path over the road graph.
+- **R3, functional attribute:** a property declared `owl:FunctionalProperty` in the ontology has one value, so two different values conflict. Non-functional properties (`carriedItem`) never conflict.
+- **R4, absence vs sighting:** "X was not at P" conflicts with "X was seen at P or inside P" when the times overlap. No time on the absence claim means the whole day.
+- **R5, visibility:** a "clear view" claim conflicts with a record that the place was dark at that time.
+- **R6, opposite conditions:** a place cannot be dark and lit at overlapping times.
 
-**R2 — Minimum travel time.** If two claims concern the same person at different locations, the elapsed time between observations must be at least the configured minimum travel time between those locations. The prototype uses a symmetric, fixed minimum duration; it does not model traffic, uncertainty, or travel modes.
+## Weights (feedback from the proposal presentation)
 
-**R3 — Claim identity.** Each testimony is a separate claim with a stable ID. The checker names claims in constraints so the Z3 unsat core can identify the exact claims involved.
+Reliability = base(source) × observation-distance factor × confidence factor × interest factor, clamped to the range 0.51 to 0.99. The weight in Z3 is ln(r / (1 − r)). The values are the group's assumptions and are stated in `prolog/rules.pl`, so they can be changed without touching code.
 
-## Planned but out of the first implementation
+## Lie vs mistake
 
-Changes between interviews and visibility/lighting reasoning need richer evidence and domain assumptions. They are not counted as automatically detected conflicts in this prototype. Free-text/LLM extraction is also out of scope; the input is structured JSON.
+A claim is likely false when P(false) ≥ 55%. It is uncertain between 45% and 55%. A witness is:
+- **lying** if they made a likely false claim and either contradict themselves or have a personal interest (friend, relative, rival, the suspect);
+- **mistaken** if they made a likely false claim with no motive;
+- **uncertain** if the evidence is balanced (for example two equal witnesses who contradict each other);
+- **consistent** otherwise.
 
-## Interpretation and ranking
+## Limits
 
-An unsat core is a minimal set of named assumptions sufficient for the tested pair to be inconsistent. It explains a conflict; it does not establish deception. Neo4j degree counts how many detected conflict nodes touch a claim. A high count is a review priority, not a probability that the claim is false. A reliability-weighted MaxSAT ranking is a possible extension only after the team defines defensible reliability weights and explains how they are obtained.
-
-## Case provenance
-
-All cases in `data/cases.json` are invented for software demonstration. Their expected conflicts are specified so the team can compare actual output to known outcomes.
+- Fictional cases written by the group; no real testimony.
+- Weight values are assumptions, not measured.
+- Pairwise rules: a contradiction that needs three or more statements at once is only handled by the MaxSAT step, not listed as its own conflict.
+- Structured input only; no free-text extraction.

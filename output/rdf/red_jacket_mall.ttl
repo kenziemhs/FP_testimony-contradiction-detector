@@ -1,0 +1,141 @@
+@prefix : <https://example.org/testimony#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:red_jacket_mall_case_ a :Case ;
+    rdfs:label "The Red Jacket at the Mall" ;
+    :hasClaim :red_jacket_mall_claim_E1,
+        :red_jacket_mall_claim_E2,
+        :red_jacket_mall_claim_F1,
+        :red_jacket_mall_claim_F2,
+        :red_jacket_mall_claim_F3,
+        :red_jacket_mall_claim_G1,
+        :red_jacket_mall_claim_H1,
+        :red_jacket_mall_claim_I1 .
+
+:red_jacket_mall_loc_Apartment a :Location ;
+    :roadTo :red_jacket_mall_loc_Entrance .
+
+:red_jacket_mall_claim_E1 a :AttributeClaim ;
+    :aboutPerson :red_jacket_mall_person_Doni ;
+    :claimText "The man who took the phone wore a red jacket." ;
+    :conflictsWith :red_jacket_mall_claim_F1 ;
+    :falseProbability 0.2986 ;
+    :hasSource :eyewitness ;
+    :madeBy :red_jacket_mall_person_Eka ;
+    :reliability 0.75 .
+
+:red_jacket_mall_claim_E2 a :SightingClaim ;
+    :aboutPerson :red_jacket_mall_person_Doni ;
+    :atLocation :red_jacket_mall_loc_Store ;
+    :claimText "Doni was at my counter some time between 19:35 and 19:45." ;
+    :conflictsWith :red_jacket_mall_claim_F2 ;
+    :falseProbability 0.2499 ;
+    :hasSource :eyewitness ;
+    :madeBy :red_jacket_mall_person_Eka ;
+    :reliability 0.75 ;
+    :timeFrom 1175 ;
+    :timeTo 1185 .
+
+:red_jacket_mall_person_Gita a :ConsistentWitness,
+        :Witness ;
+    :hasRelation :none ;
+    :verdictReason "no_false_claim" .
+
+:red_jacket_mall_person_Hadi a :ConsistentWitness,
+        :Witness ;
+    :hasRelation :none ;
+    :verdictReason "no_false_claim" .
+
+:red_jacket_mall_person_Indra a :LikelyMistaken,
+        :Witness ;
+    :hasRelation :none ;
+    :verdictReason "no_motive" .
+
+:red_jacket_mall_claim_F1 a :AttributeClaim,
+        :LikelyFalseClaim ;
+    :aboutPerson :red_jacket_mall_person_Doni ;
+    :claimText "Doni wore his blue jacket the whole evening." ;
+    :conflictsWith :red_jacket_mall_claim_F3 ;
+    :falseProbability 0.7014 ;
+    :hasSource :eyewitness ;
+    :madeBy :red_jacket_mall_person_Fajar ;
+    :reliability 0.6 .
+
+:red_jacket_mall_claim_F2 a :AbsenceClaim,
+        :LikelyFalseClaim ;
+    :aboutPerson :red_jacket_mall_person_Doni ;
+    :atLocation :red_jacket_mall_loc_Mall ;
+    :claimText "Doni never went to the mall that night." ;
+    :conflictsWith :red_jacket_mall_claim_G1,
+        :red_jacket_mall_claim_I1 ;
+    :falseProbability 0.9744 ;
+    :hasSource :eyewitness ;
+    :madeBy :red_jacket_mall_person_Fajar ;
+    :reliability 0.6 .
+
+:red_jacket_mall_claim_F3 a :AttributeClaim ;
+    :aboutPerson :red_jacket_mall_person_Doni ;
+    :claimText "(second interview) He put on his red jacket before dinner, I think." ;
+    :falseProbability 0.4601 ;
+    :hasSource :eyewitness ;
+    :madeBy :red_jacket_mall_person_Fajar ;
+    :reliability 0.54 .
+
+:red_jacket_mall_claim_G1 a :SightingClaim ;
+    :aboutPerson :red_jacket_mall_person_Doni ;
+    :atLocation :red_jacket_mall_loc_Entrance ;
+    :claimText "Entrance camera shows Doni walking in at 19:30." ;
+    :falseProbability 0.05 ;
+    :hasSource :cctv ;
+    :madeBy :red_jacket_mall_person_Gita ;
+    :reliability 0.95 ;
+    :timeFrom 1170 ;
+    :timeTo 1170 .
+
+:red_jacket_mall_claim_H1 a :ConditionClaim ;
+    :atLocation :red_jacket_mall_loc_Parking ;
+    :claimText "Maintenance log: parking lights off from 19:30 to 20:30." ;
+    :falseProbability 0.1154 ;
+    :hasSource :record ;
+    :madeBy :red_jacket_mall_person_Hadi ;
+    :reliability 0.9 ;
+    :timeFrom 1170 ;
+    :timeTo 1230 .
+
+:red_jacket_mall_claim_I1 a :LikelyFalseClaim,
+        :SightingClaim ;
+    :aboutPerson :red_jacket_mall_person_Doni ;
+    :atLocation :red_jacket_mall_loc_Parking ;
+    :claimText "I saw Doni's face clearly in the parking lot at 19:50." ;
+    :conflictsWith :red_jacket_mall_claim_H1 ;
+    :falseProbability 0.8846 ;
+    :hasSource :eyewitness ;
+    :madeBy :red_jacket_mall_person_Indra ;
+    :reliability 0.54 ;
+    :timeFrom 1190 ;
+    :timeTo 1190 .
+
+:red_jacket_mall_loc_Entrance a :Location ;
+    :partOf :red_jacket_mall_loc_Mall ;
+    :roadTo :red_jacket_mall_loc_Parking,
+        :red_jacket_mall_loc_Store .
+
+:red_jacket_mall_loc_Store a :Location ;
+    :partOf :red_jacket_mall_loc_Mall .
+
+:red_jacket_mall_person_Eka a :ConsistentWitness,
+        :Witness ;
+    :hasRelation :none ;
+    :verdictReason "no_false_claim" .
+
+:red_jacket_mall_loc_Parking a :Location ;
+    :partOf :red_jacket_mall_loc_Mall .
+
+:red_jacket_mall_person_Fajar a :LikelyLiar,
+        :Witness ;
+    :hasRelation :friend ;
+    :verdictReason "self_contradiction" .
+
+:red_jacket_mall_loc_Mall a :Location .
+

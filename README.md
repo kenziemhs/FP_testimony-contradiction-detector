@@ -1,45 +1,57 @@
-# Testimony Contradiction Detector
+# Testimony Lie Detector
 
-This is the final project package for weeks 11–16. The scope is deliberately limited to structured testimony and two mechanically checkable contradiction types: incompatible simultaneous locations and impossible travel time. It does not decide whether somebody lied. The graph rank means “review first because this claim participates in many detected conflicts.”
+A knowledge-based system that reads structured witness statements, finds the statements that cannot all be true, estimates which ones are most likely false, and decides for each witness whether they are probably **lying**, **mistaken**, or **consistent**.
 
-## Components
+## How it works (one run of the pipeline)
 
-- `docs/domain-rules.md`: explicit assumptions and rules to validate with the instructor/team.
-- `data/cases.json`: three fictional cases with expected conflicts.
-- `ontology/testimony.owl`: OWL vocabulary and a small example case, editable in Protégé.
-- `prolog/rules.pl`: reusable Prolog predicates for place hierarchy and contradiction reasoning.
-- `src/detector.py`: pairwise Z3 checker. It emits a JSON conflict report with an unsat core for each pair.
-- `neo4j/import_report.py`: imports claims and conflicts into Neo4j and calculates conflict degree.
-- `neo4j/schema.cypher`: equivalent constraints and queries for interactive use.
-- `src/demo_ui.py` and `src/demo.html`: local browser demo using the Z3 checker.
-- `src/evaluate.py`: evaluates detection and explanation against labelled fictional cases.
-- `src/build_report.py`: builds the final Word report from the saved evaluation results.
-- `output/Testimony_Contradiction_Detector_Final_Report.docx`: final report.
-- `output/Testimony_Contradiction_Detector_Final_Presentation.pptx`: final 10-slide presentation with speaker notes.
-- `output/evaluation.md` and `output/evaluation.json`: evaluation summary and detailed output.
+| Step | Technique | File | What it does at run time |
+|---|---|---|---|
+| 1 | Ontology (OWL, rdflib + SPARQL) | `ontology/testimony.owl`, `src/ontology.py` | Validates every case. Claim types, attribute properties, source types and witness relations must exist in the ontology. Properties marked `owl:FunctionalProperty` (e.g. `jacketColor`) become rule R3. Results are exported back as RDF (`output/rdf/*.ttl`, opens in Protégé). |
+| 2 | Prolog (SWI-Prolog) | `prolog/rules.pl`, `src/prolog_bridge.py` | Place hierarchy (`partOf`, transitive), shortest road distance over weighted edges → minimum travel time per travel mode, and a reliability **weight** for every claim. |
+| 3 | SAT/SMT (Z3) | `src/detector.py` | Checks every pair of claims. An unsatisfiable pair is a contradiction; its unsat core names the two statements and the rule. Then weighted MaxSAT finds the most believable consistent story and the probability that each claim is false. |
+| 4 | Prolog again | `prolog/rules.pl` (`verdict/3`) | Lying = a likely false claim plus self-contradiction or personal interest. Mistaken = a likely false claim with no motive. |
+| 5 | Graph database (Neo4j) | `neo4j/import_report.py`, `neo4j/schema.cypher` | Stores witnesses, claims, conflicts, locations and roads, so you can query and visualise the case. |
+
+## Claim types (time is optional)
+
+- `seen_at`: a person seen at a place. Time can be exact (`"20:00"`), a range (`"19:50-20:10"`) or missing. Optional `"view": "clear"`.
+- `absent`: a person was not at a place (no time = the whole day).
+- `attribute`: a person had a property value, e.g. `jacketColor = red`. No time needed.
+- `condition`: a place was `dark` or `lit` during a time range.
+
+## Rules
+
+| Rule | Contradiction |
+|---|---|
+| R1 | Same person in two different places at the same moment (no road known). |
+| R2 | Two sightings too close in time for the **shortest road distance** at the person's travel speed. |
+| R3 | Two different values for a **functional** property from the ontology. |
+| R4 | "X was not at P" vs "X was seen at P (or inside P)" at an overlapping time. |
+| R5 | A "clear view" of someone at a place that was dark at that time. |
+| R6 | A place reported both dark and lit at overlapping times. |
+
+## Weights and distance
+
+- Reliability = base(source) × distance factor × confidence factor × interest factor (all in `rules.pl`).
+  - Source: CCTV 0.95, record 0.90, eyewitness 0.75, hearsay 0.55.
+  - Observation distance: ≤10 m ×1.0, ≤30 m ×0.9, ≤100 m ×0.8, >100 m ×0.65.
+  - Confidence: sure ×1.0, think ×0.9, unsure ×0.75.
+  - Interest: friend / relative / rival ×0.8, the suspect themself ×0.6.
+- Each claim's weight in Z3 is the log-odds of its reliability, ln(r / (1 − r)). MaxSAT drops the cheapest set of claims that makes the story consistent.
+- P(false) of a claim = sigmoid(cost if we keep it − cost if we drop it). A claim nobody contradicts keeps its prior.
+- Distance: roads are weighted edges in metres. Prolog finds the shortest path, so a distance that was never entered (e.g. Parking → Lobby) is inferred through other places. Speeds are walk 80, run 160, motorbike 400 and car 500 metres per minute.
 
 ## Run
 
-Use Python 3.11+ and install `requirements.txt`. Run `python src/detector.py --input data/cases.json --output output/report.json`. To load the labelled benchmark report, set `NEO4J_URI`, `NEO4J_USER`, and `NEO4J_PASSWORD`, then run `python neo4j/import_report.py output/report.json`. To also add cases created in the web demo to Neo4j, run `python neo4j/import_report.py output/report.json --include-user-cases`.
+Needs Python 3.11+, [SWI-Prolog](https://www.swi-prolog.org/download/stable) (`swipl` on PATH, or set `SWIPL` to its path) and `pip install -r requirements.txt`.
 
-The checker treats each pair of distinct claims as a small consistency problem. This makes the reported core easy to explain and lets the demo report all pairwise conflicts instead of just the first global core. A core contains the two claim labels and the applicable domain rule. Time values are minutes after midnight; travel durations are symmetric, fixed minimum durations supplied by the fictional case. These simplifying assumptions should be stated in the presentation.
+```
+python src/detector.py --input data/cases.json --output output/report.json
+python src/evaluate.py
+python src/demo_ui.py          # then open http://127.0.0.1:8765
+python neo4j/import_report.py output/report.json   # needs NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD
+```
 
-## Week plan
+## Current results (5 fictional labelled cases)
 
-1. Review the assumptions in `docs/domain-rules.md` and edit the fictional cases as a team.
-2. Open `ontology/testimony.owl` in Protégé and inspect its classes, properties, and sample individuals.
-3. Walk through `prolog/rules.pl` and connect the predicates to the rules taught in class.
-4. Run the Z3 checker, inspect each core, then import the resulting graph into a local Neo4j instance.
-
-`data/cases.json` is the shared source for the runnable demo; the ontology example is a small hand-authored specimen to demonstrate the schema. Claim graph keys are case-scoped (`case_id:claim_id`) so labels reused in different cases remain separate. Before re-importing over an older graph created by the first importer, run `neo4j/reset_import.cypher` in the dedicated project database, then run the importer again.
-
-## Week 15–16 demo and evaluation
-
-- Run `python src/evaluate.py` to regenerate `output/evaluation.json` and `output/evaluation.md`.
-- Run `python src/demo_ui.py`, then open `http://127.0.0.1:8765` in a browser. Stop the server with `Ctrl+C`.
-- Choose a case from the dropdown, then click **Analyze selected case** to display its results. Changing the selection clears the previous result without running a new analysis.
-- Use **Add a new fictional case** in the demo to enter a title, statements, and optional travel rules. The demo saves these additions to `data/user_cases.json`; the three labelled benchmark cases in `data/cases.json` stay unchanged. After saving, click **Analyze selected case** to view the new case's result.
-- Added demo cases are available in the web UI after saving and on later launches. They stay out of the labelled evaluation; pass `--include-user-cases` to add them to Neo4j. These user-created cases have no expected-conflict labels, so importing them does not change the benchmark metrics.
-- Run `python src/build_report.py` to regenerate the Word report after changing cases or evaluation logic.
-- Current labelled-case results: 6/6 expected conflicts detected, precision/recall/F1 = 1.00, and unsat-core statement-plus-rule coverage = 1.00. These are three synthetic cases, not a real-world accuracy claim.
-- The UI demonstrates the three fictional structured cases. Conflict-degree ranking is a review-priority cue; it does not estimate truthfulness.
+Conflict detection P/R/F1 = 1.00, false-claim identification P/R/F1 = 1.00, and witness verdicts 17/17. The cases and labels were written by the group, so this shows the rules work as designed. It is not accuracy on real testimony. A verdict is an inference from the evidence and weights, not proof.

@@ -1,24 +1,21 @@
 # Evaluation results
 
-Evaluation compares Z3 output with the labelled pairs in `data/cases.json`.
+Labelled fictional cases: 5
 
-- Cases: 3
-- Expected conflicts: 6
-- Detected conflicts: 6
-- TP / FP / FN: 6 / 0 / 0
-- Precision: 1.000
-- Recall: 1.000
-- F1: 1.000
-- Unsat-core statement and rule coverage: 1.000
-- Review-priority top-1: 1/1 labelled case(s)
+| Measure | Precision | Recall | F1 |
+|---|---:|---:|---:|
+| Conflict pairs detected | 1.00 | 1.00 | 1.00 |
+| False claims identified | 1.00 | 1.00 | 1.00 |
 
-## By case
+Witness verdict accuracy: 17/17
 
-| Case | Expected | Detected | TP | FP | FN |
-|---|---:|---:|---:|---:|---:|
-| missing_laptop_basic | 1 | 1 | 1 | 0 | 0 |
-| missing_laptop_three_witnesses | 2 | 2 | 2 | 0 | 0 |
-| museum_after_hours | 3 | 3 | 3 | 0 | 0 |
+| Case | Conflicts TP/FP/FN | False claims TP/FP/FN | Verdicts correct |
+|---|---|---|---|
+| missing_laptop_basic | 1/0/0 | 1/0/0 | 2/2 |
+| missing_laptop_three_witnesses | 2/0/0 | 1/0/0 | 3/3 |
+| museum_after_hours | 4/0/0 | 2/0/0 | 4/4 |
+| red_jacket_mall | 6/0/0 | 3/0/0 | 5/5 |
+| quiet_evening | 0/0/0 | 0/0/0 | 3/3 |
 
-> The ranking is a review-priority heuristic based on conflict degree. It does not estimate truthfulness or identify a liar.
-> This is a small synthetic evaluation on three hand-labelled fictional cases; these metrics do not establish performance on real testimony.
+> The cases and labels were written by the group, so these numbers show the rules work as designed,
+> not accuracy on real testimony. A verdict is an inference from the given evidence and weights, not proof.

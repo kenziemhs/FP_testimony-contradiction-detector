@@ -1,0 +1,82 @@
+@prefix : <https://example.org/testimony#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:quiet_evening_case_ a :Case ;
+    rdfs:label "A Quiet Evening (no contradictions)" ;
+    :hasClaim :quiet_evening_claim_L1,
+        :quiet_evening_claim_L2,
+        :quiet_evening_claim_L3,
+        :quiet_evening_claim_L4,
+        :quiet_evening_claim_L5 .
+
+:quiet_evening_claim_L1 a :SightingClaim ;
+    :aboutPerson :quiet_evening_person_Lia ;
+    :atLocation :quiet_evening_loc_Library ;
+    :claimText "Lia studied in the library from 18:00 to 18:30." ;
+    :falseProbability 0.2499 ;
+    :hasSource :eyewitness ;
+    :madeBy :quiet_evening_person_Maya ;
+    :reliability 0.75 ;
+    :timeFrom 1080 ;
+    :timeTo 1110 .
+
+:quiet_evening_claim_L2 a :SightingClaim ;
+    :aboutPerson :quiet_evening_person_Lia ;
+    :atLocation :quiet_evening_loc_Cafe ;
+    :claimText "Lia met me at the cafe at 19:00." ;
+    :falseProbability 0.4001 ;
+    :hasSource :eyewitness ;
+    :madeBy :quiet_evening_person_Nico ;
+    :reliability 0.6 ;
+    :timeFrom 1140 ;
+    :timeTo 1140 .
+
+:quiet_evening_claim_L3 a :AttributeClaim ;
+    :aboutPerson :quiet_evening_person_Lia ;
+    :claimText "She had her laptop with her." ;
+    :falseProbability 0.2499 ;
+    :hasSource :eyewitness ;
+    :madeBy :quiet_evening_person_Maya ;
+    :reliability 0.75 .
+
+:quiet_evening_claim_L4 a :AttributeClaim ;
+    :aboutPerson :quiet_evening_person_Lia ;
+    :claimText "She was carrying an umbrella." ;
+    :falseProbability 0.3925 ;
+    :hasSource :eyewitness ;
+    :madeBy :quiet_evening_person_Oki ;
+    :reliability 0.6075 .
+
+:quiet_evening_claim_L5 a :AbsenceClaim ;
+    :aboutPerson :quiet_evening_person_Lia ;
+    :atLocation :quiet_evening_loc_Gym ;
+    :claimText "Lia did not come to the gym that night." ;
+    :falseProbability 0.2499 ;
+    :hasSource :eyewitness ;
+    :madeBy :quiet_evening_person_Oki ;
+    :reliability 0.75 .
+
+:quiet_evening_loc_Library a :Location ;
+    :roadTo :quiet_evening_loc_Cafe .
+
+:quiet_evening_person_Nico a :ConsistentWitness,
+        :Witness ;
+    :hasRelation :friend ;
+    :verdictReason "no_false_claim" .
+
+:quiet_evening_loc_Cafe a :Location ;
+    :roadTo :quiet_evening_loc_Gym .
+
+:quiet_evening_loc_Gym a :Location .
+
+:quiet_evening_person_Maya a :ConsistentWitness,
+        :Witness ;
+    :hasRelation :none ;
+    :verdictReason "no_false_claim" .
+
+:quiet_evening_person_Oki a :ConsistentWitness,
+        :Witness ;
+    :hasRelation :none ;
+    :verdictReason "no_false_claim" .
+

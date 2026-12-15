@@ -1,0 +1,48 @@
+@prefix : <https://example.org/testimony#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:missing_laptop_basic_case_ a :Case ;
+    rdfs:label "The Missing Laptop: Basic" ;
+    :hasClaim :missing_laptop_basic_claim_A1,
+        :missing_laptop_basic_claim_C1 .
+
+:missing_laptop_basic_claim_A1 a :SightingClaim ;
+    :aboutPerson :missing_laptop_basic_person_Budi ;
+    :atLocation :missing_laptop_basic_loc_Cafe ;
+    :claimText "I sat two tables away from Budi at the cafe at 20:00." ;
+    :conflictsWith :missing_laptop_basic_claim_C1 ;
+    :falseProbability 0.2811 ;
+    :hasSource :eyewitness ;
+    :madeBy :missing_laptop_basic_person_Ani ;
+    :reliability 0.75 ;
+    :timeFrom 1200 ;
+    :timeTo 1200 .
+
+:missing_laptop_basic_loc_Cafe a :Location ;
+    :roadTo :missing_laptop_basic_loc_Office .
+
+:missing_laptop_basic_person_Ani a :ConsistentWitness,
+        :Witness ;
+    :hasRelation :none ;
+    :verdictReason "no_false_claim" .
+
+:missing_laptop_basic_person_Cici a :LikelyMistaken,
+        :Witness ;
+    :hasRelation :none ;
+    :verdictReason "no_motive" .
+
+:missing_laptop_basic_claim_C1 a :LikelyFalseClaim,
+        :SightingClaim ;
+    :aboutPerson :missing_laptop_basic_person_Budi ;
+    :atLocation :missing_laptop_basic_loc_Office ;
+    :claimText "I think I saw Budi across the office floor at 20:10." ;
+    :falseProbability 0.7189 ;
+    :hasSource :eyewitness ;
+    :madeBy :missing_laptop_basic_person_Cici ;
+    :reliability 0.54 ;
+    :timeFrom 1210 ;
+    :timeTo 1210 .
+
+:missing_laptop_basic_loc_Office a :Location .
+

@@ -1,4 +1,4 @@
-"""Small local browser UI for the structured testimony contradiction demo."""
+"""Local browser demo: python src/demo_ui.py, then open http://127.0.0.1:8765"""
 from __future__ import annotations
 
 import json
@@ -22,104 +22,29 @@ def load_cases():
     baseline = json.loads(CASES_FILE.read_text(encoding="utf-8"))["cases"]
     if not USER_CASES_FILE.exists():
         return baseline
-    custom = json.loads(USER_CASES_FILE.read_text(encoding="utf-8")).get("cases", [])
-    return baseline + custom
+    return baseline + json.loads(USER_CASES_FILE.read_text(encoding="utf-8")).get("cases", [])
 
 
-def case_slug(title: str) -> str:
-    import unicodedata
-
-    ascii_title = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode("ascii")
-    slug = re.sub(r"[^a-z0-9]+", "_", ascii_title.lower()).strip("_")
-    return slug or "new_case"
-
-
-def create_user_case(payload: dict) -> dict:
-    if not isinstance(payload, dict):
-        raise ValueError("Request must be a JSON object.")
-    title = payload.get("title")
-    if not isinstance(title, str) or not title.strip() or len(title.strip()) > 120:
-        raise ValueError("Enter a case title between 1 and 120 characters.")
-
-    claims = payload.get("claims")
-    if not isinstance(claims, list) or not 2 <= len(claims) <= 30:
-        raise ValueError("A case must contain between 2 and 30 statements.")
-    normalized_claims = []
-    seen_claim_ids = set()
-    string_limits = {"witness": 100, "person": 100, "place": 100, "event": 500}
-    for index, claim in enumerate(claims, start=1):
-        if not isinstance(claim, dict):
-            raise ValueError(f"Statement {index} must be an object.")
-        claim_id = claim.get("id")
-        if not isinstance(claim_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", claim_id.strip()):
-            raise ValueError(f"Statement {index}: ID must use 1–32 letters, numbers, _ or -.")
-        claim_id = claim_id.strip()
-        if claim_id.casefold() in seen_claim_ids:
-            raise ValueError(f"Statement ID {claim_id} is repeated in this case.")
-        seen_claim_ids.add(claim_id.casefold())
-
-        values = {}
-        for field, limit in string_limits.items():
-            value = claim.get(field)
-            if not isinstance(value, str) or not value.strip() or len(value.strip()) > limit:
-                raise ValueError(f"Statement {claim_id}: enter {field} (up to {limit} characters).")
-            values[field] = value.strip()
-        time_value = claim.get("time")
-        if isinstance(time_value, bool) or not isinstance(time_value, int) or not 0 <= time_value < 1440:
-            raise ValueError(f"Statement {claim_id}: time must be a minute from 00:00 to 23:59.")
-        normalized_claims.append({"id": claim_id, **values, "time": time_value})
-
-    place_names = {claim["place"].casefold(): claim["place"] for claim in normalized_claims}
-    routes = payload.get("routes", [])
-    if not isinstance(routes, list) or len(routes) > 30:
-        raise ValueError("Travel rules must be a list of at most 30 routes.")
-    travel_minutes = {}
-    seen_routes = set()
-    for route in routes:
-        if not isinstance(route, dict):
-            raise ValueError("Each travel rule must be an object.")
-        first = route.get("place_a")
-        second = route.get("place_b")
-        minutes = route.get("minutes")
-        if not isinstance(first, str) or not first.strip() or not isinstance(second, str) or not second.strip():
-            raise ValueError("Each travel rule needs two place names.")
-        first, second = first.strip(), second.strip()
-        if first.casefold() == second.casefold():
-            raise ValueError("A travel rule must connect two different places.")
-        if first.casefold() not in place_names or second.casefold() not in place_names:
-            raise ValueError("Travel rule places must appear in the case statements.")
-        if isinstance(minutes, bool) or not isinstance(minutes, int) or not 1 <= minutes <= 1440:
-            raise ValueError("Minimum travel time must be from 1 to 1440 minutes.")
-        route_key = tuple(sorted((first.casefold(), second.casefold())))
-        if route_key in seen_routes:
-            raise ValueError(f"Travel rule for {first} and {second} is repeated.")
-        seen_routes.add(route_key)
-        first, second = place_names[first.casefold()], place_names[second.casefold()]
-        travel_minutes[f"{first}|{second}"] = minutes
-
-    clean_title = title.strip()
+def save_user_case(case: dict) -> dict:
+    if not isinstance(case, dict) or not isinstance(case.get("claims"), list) or not 2 <= len(case["claims"]) <= 30:
+        raise ValueError("A case needs a title and 2 to 30 claims.")
+    title = str(case.get("title", "")).strip()
+    if not title:
+        raise ValueError("Give the case a title.")
+    ids = [str(c.get("id", "")).strip() for c in case["claims"]]
+    if len(set(i.casefold() for i in ids)) != len(ids) or not all(ids):
+        raise ValueError("Every claim needs a unique id.")
     with CASE_LOCK:
-        baseline = json.loads(CASES_FILE.read_text(encoding="utf-8"))["cases"]
         existing = json.loads(USER_CASES_FILE.read_text(encoding="utf-8")).get("cases", []) if USER_CASES_FILE.exists() else []
-        used_ids = {case["case_id"] for case in baseline + existing}
-        base_slug = case_slug(clean_title)
-        case_id = base_slug
-        suffix = 2
-        while case_id in used_ids:
-            case_id = f"{base_slug}_{suffix}"
-            suffix += 1
-
-        new_case = {
-            "case_id": case_id,
-            "title": clean_title,
-            "travel_minutes": travel_minutes,
-            "claims": normalized_claims,
-        }
+        used = {c["case_id"] for c in load_cases()}
+        base = re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_") or "new_case"
+        case_id, n = base, 2
+        while case_id in used:
+            case_id, n = f"{base}_{n}", n + 1
+        new_case = {**case, "case_id": case_id, "title": title}
+        analyze({"cases": [new_case]})  # rejects anything the ontology or rules cannot handle
         existing.append(new_case)
-        USER_CASES_FILE.parent.mkdir(parents=True, exist_ok=True)
-        temp_file = USER_CASES_FILE.with_suffix(".json.tmp")
-        temp_file.write_text(json.dumps({"cases": existing}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        temp_file.replace(USER_CASES_FILE)
+        USER_CASES_FILE.write_text(json.dumps({"cases": existing}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return new_case
 
 
@@ -135,9 +60,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         route = urlparse(self.path).path
         if route == "/api/cases":
-            with CASE_LOCK:
-                cases = load_cases()
-            return self.send_json({"cases": cases})
+            return self.send_json({"cases": load_cases()})
         if route == "/":
             content = HTML_FILE.read_bytes()
             self.send_response(200)
@@ -157,14 +80,14 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Request body is empty or too large.")
             payload = json.loads(self.rfile.read(size))
             if route == "/api/cases":
-                new_case = create_user_case(payload)
-                return self.send_json({"case": new_case}, 201)
-            report = analyze({"cases": [payload]})["cases"][0]
-            return self.send_json(report)
-        except (ValueError, TypeError) as exc:
+                return self.send_json({"case": save_user_case(payload)}, 201)
+            if "case_id" not in payload:
+                payload["case_id"] = "preview"
+            return self.send_json(analyze({"cases": [payload]})["cases"][0])
+        except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
             return self.send_json({"error": str(exc)}, 400)
-        except OSError as exc:
-            return self.send_json({"error": f"Could not save the case: {exc}"}, 500)
+        except RuntimeError as exc:  # Prolog missing or failed
+            return self.send_json({"error": str(exc)}, 500)
 
     def log_message(self, fmt, *args):
         print("[demo] " + fmt % args)
@@ -172,7 +95,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
-    print("Testimony Contradiction Detector demo: http://127.0.0.1:8765")
+    print("Testimony Lie Detector demo: http://127.0.0.1:8765")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

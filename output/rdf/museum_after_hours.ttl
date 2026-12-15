@@ -1,0 +1,93 @@
+@prefix : <https://example.org/testimony#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:museum_after_hours_case_ a :Case ;
+    rdfs:label "The Museum After Hours" ;
+    :hasClaim :museum_after_hours_claim_M1,
+        :museum_after_hours_claim_M2,
+        :museum_after_hours_claim_M3,
+        :museum_after_hours_claim_M4 .
+
+:museum_after_hours_claim_M1 a :SightingClaim ;
+    :aboutPerson :museum_after_hours_person_Arif ;
+    :atLocation :museum_after_hours_loc_Gallery ;
+    :claimText "Arif was looking at the paintings in the gallery at 21:45." ;
+    :conflictsWith :museum_after_hours_claim_M2 ;
+    :falseProbability 0.325 ;
+    :hasSource :eyewitness ;
+    :madeBy :museum_after_hours_person_Lina ;
+    :reliability 0.675 ;
+    :timeFrom 1305 ;
+    :timeTo 1305 .
+
+:museum_after_hours_person_Lina a :ConsistentWitness,
+        :Witness ;
+    :hasRelation :none ;
+    :verdictReason "no_false_claim" .
+
+:museum_after_hours_person_Rafi a :LikelyLiar,
+        :Witness ;
+    :hasRelation :relative ;
+    :verdictReason "personal_interest" .
+
+:museum_after_hours_person_Sari a :LikelyMistaken,
+        :Witness ;
+    :hasRelation :none ;
+    :verdictReason "no_motive" .
+
+:museum_after_hours_person_Tono a :ConsistentWitness,
+        :Witness ;
+    :hasRelation :none ;
+    :verdictReason "no_false_claim" .
+
+:museum_after_hours_claim_M2 a :LikelyFalseClaim,
+        :SightingClaim ;
+    :aboutPerson :museum_after_hours_person_Arif ;
+    :atLocation :museum_after_hours_loc_Parking ;
+    :claimText "My brother Arif was already waiting in the parking area at 21:50." ;
+    :conflictsWith :museum_after_hours_claim_M3,
+        :museum_after_hours_claim_M4 ;
+    :falseProbability 0.9711 ;
+    :hasSource :eyewitness ;
+    :madeBy :museum_after_hours_person_Rafi ;
+    :reliability 0.54 ;
+    :timeFrom 1310 ;
+    :timeTo 1310 .
+
+:museum_after_hours_claim_M3 a :LikelyFalseClaim,
+        :SightingClaim ;
+    :aboutPerson :museum_after_hours_person_Arif ;
+    :atLocation :museum_after_hours_loc_Lobby ;
+    :claimText "I think I saw Arif in the lobby at around 21:52." ;
+    :conflictsWith :museum_after_hours_claim_M4 ;
+    :falseProbability 0.9418 ;
+    :hasSource :eyewitness ;
+    :madeBy :museum_after_hours_person_Sari ;
+    :reliability 0.54 ;
+    :timeFrom 1311 ;
+    :timeTo 1313 .
+
+:museum_after_hours_loc_Gallery a :Location ;
+    :partOf :museum_after_hours_loc_Museum ;
+    :roadTo :museum_after_hours_loc_Lobby,
+        :museum_after_hours_loc_Parking .
+
+:museum_after_hours_loc_Lobby a :Location ;
+    :partOf :museum_after_hours_loc_Museum .
+
+:museum_after_hours_loc_Museum a :Location .
+
+:museum_after_hours_loc_Parking a :Location .
+
+:museum_after_hours_claim_M4 a :SightingClaim ;
+    :aboutPerson :museum_after_hours_person_Arif ;
+    :atLocation :museum_after_hours_loc_Gallery ;
+    :claimText "Gallery camera recorded Arif at 21:52." ;
+    :falseProbability 0.0582 ;
+    :hasSource :cctv ;
+    :madeBy :museum_after_hours_person_Tono ;
+    :reliability 0.95 ;
+    :timeFrom 1312 ;
+    :timeTo 1312 .
+

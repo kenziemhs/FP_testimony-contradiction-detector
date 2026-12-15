@@ -2,37 +2,111 @@
   "cases": [
     {
       "case_id": "missing_laptop_basic",
-      "title": "The Missing Laptop — Basic",
-      "travel_minutes": {"Cafe|Office": 25},
+      "title": "The Missing Laptop: Basic",
+      "roads": [["Cafe", "Office", 2000]],
+      "subjects": {"Budi": {"mode": "walk"}},
+      "witnesses": {"Ani": {"relation": "none"}, "Cici": {"relation": "none"}},
       "claims": [
-        {"id": "A1", "witness": "Ani", "person": "Budi", "place": "Cafe", "time": 1200, "event": "Saw Budi at the cafe"},
-        {"id": "C1", "witness": "Cici", "person": "Budi", "place": "Office", "time": 1210, "event": "Saw Budi at the office"}
+        {"id": "A1", "witness": "Ani", "type": "seen_at", "subject": "Budi", "place": "Cafe", "time": "20:00",
+         "source": "eyewitness", "observation_distance_m": 5, "confidence": "sure", "text": "I sat two tables away from Budi at the cafe at 20:00."},
+        {"id": "C1", "witness": "Cici", "type": "seen_at", "subject": "Budi", "place": "Office", "time": "20:10",
+         "source": "eyewitness", "observation_distance_m": 80, "confidence": "think", "text": "I think I saw Budi across the office floor at 20:10."}
       ],
-      "expected_conflict_pairs": [["A1", "C1"]]
+      "expected_conflict_pairs": [["A1", "C1"]],
+      "expected_false_claims": ["C1"],
+      "expected_verdicts": {"Ani": "consistent", "Cici": "mistaken"}
     },
     {
       "case_id": "missing_laptop_three_witnesses",
-      "title": "The Missing Laptop — Three Witnesses",
-      "travel_minutes": {"Cafe|Office": 25},
+      "title": "The Missing Laptop: Three Witnesses",
+      "roads": [["Cafe", "Office", 2000]],
+      "subjects": {"Budi": {"mode": "walk"}},
+      "witnesses": {"Ani": {"relation": "friend"}, "Cici": {"relation": "none"}, "Dodi": {"relation": "none"}},
       "claims": [
-        {"id": "A1", "witness": "Ani", "person": "Budi", "place": "Cafe", "time": 1200, "event": "Saw Budi at the cafe"},
-        {"id": "C1", "witness": "Cici", "person": "Budi", "place": "Office", "time": 1205, "event": "Saw Budi at the office"},
-        {"id": "D1", "witness": "Dodi", "person": "Budi", "place": "Office", "time": 1208, "event": "Saw Budi at the office entrance"}
+        {"id": "A1", "witness": "Ani", "type": "seen_at", "subject": "Budi", "place": "Cafe", "time": "20:00",
+         "source": "eyewitness", "observation_distance_m": 5, "confidence": "sure", "text": "Budi was with me at the cafe at 20:00."},
+        {"id": "C1", "witness": "Cici", "type": "seen_at", "subject": "Budi", "place": "Office", "time": "20:05",
+         "source": "eyewitness", "observation_distance_m": 20, "confidence": "sure", "text": "I saw Budi at the office at 20:05."},
+        {"id": "D1", "witness": "Dodi", "type": "seen_at", "subject": "Budi", "place": "Office", "time": "20:08",
+         "source": "eyewitness", "observation_distance_m": 25, "confidence": "think", "text": "I think Budi passed the office entrance around 20:08."}
       ],
       "expected_conflict_pairs": [["A1", "C1"], ["A1", "D1"]],
-      "expected_top_review_claims": ["A1"]
+      "expected_false_claims": ["A1"],
+      "expected_verdicts": {"Ani": "lying", "Cici": "consistent", "Dodi": "consistent"}
     },
     {
       "case_id": "museum_after_hours",
       "title": "The Museum After Hours",
-      "travel_minutes": {"Gallery|Parking": 12, "Gallery|Lobby": 5},
+      "places": {"Gallery": {"part_of": "Museum"}, "Lobby": {"part_of": "Museum"}, "Parking": {}},
+      "roads": [["Gallery", "Parking", 950], ["Gallery", "Lobby", 400]],
+      "subjects": {"Arif": {"mode": "walk"}},
+      "witnesses": {"Lina": {"relation": "none"}, "Rafi": {"relation": "relative"},
+                    "Sari": {"relation": "none"}, "Tono": {"relation": "none"}},
       "claims": [
-        {"id": "M1", "witness": "Lina", "person": "Arif", "place": "Gallery", "time": 1305, "event": "Saw Arif in the gallery"},
-        {"id": "M2", "witness": "Rafi", "person": "Arif", "place": "Parking", "time": 1310, "event": "Saw Arif in the parking area"},
-        {"id": "M3", "witness": "Sari", "person": "Arif", "place": "Lobby", "time": 1312, "event": "Saw Arif in the lobby"},
-        {"id": "M4", "witness": "Tono", "person": "Arif", "place": "Gallery", "time": 1312, "event": "Saw Arif in the gallery"}
+        {"id": "M1", "witness": "Lina", "type": "seen_at", "subject": "Arif", "place": "Gallery", "time": "21:45",
+         "source": "eyewitness", "observation_distance_m": 20, "confidence": "sure", "text": "Arif was looking at the paintings in the gallery at 21:45."},
+        {"id": "M2", "witness": "Rafi", "type": "seen_at", "subject": "Arif", "place": "Parking", "time": "21:50",
+         "source": "eyewitness", "observation_distance_m": 15, "confidence": "sure", "text": "My brother Arif was already waiting in the parking area at 21:50."},
+        {"id": "M3", "witness": "Sari", "type": "seen_at", "subject": "Arif", "place": "Lobby", "time": "21:51-21:53",
+         "source": "eyewitness", "observation_distance_m": 40, "confidence": "think", "text": "I think I saw Arif in the lobby at around 21:52."},
+        {"id": "M4", "witness": "Tono", "type": "seen_at", "subject": "Arif", "place": "Gallery", "time": "21:52",
+         "source": "cctv", "text": "Gallery camera recorded Arif at 21:52."}
       ],
-      "expected_conflict_pairs": [["M1", "M2"], ["M2", "M4"], ["M3", "M4"]]
+      "expected_conflict_pairs": [["M1", "M2"], ["M2", "M4"], ["M3", "M4"], ["M2", "M3"]],
+      "expected_false_claims": ["M2", "M3"],
+      "expected_verdicts": {"Lina": "consistent", "Rafi": "lying", "Sari": "mistaken", "Tono": "consistent"}
+    },
+    {
+      "case_id": "red_jacket_mall",
+      "title": "The Red Jacket at the Mall",
+      "places": {"Store": {"part_of": "Mall"}, "Entrance": {"part_of": "Mall"}, "Parking": {"part_of": "Mall"}, "Apartment": {}},
+      "roads": [["Entrance", "Store", 100], ["Entrance", "Parking", 150], ["Apartment", "Entrance", 3000]],
+      "subjects": {"Doni": {"mode": "walk"}},
+      "witnesses": {"Eka": {"relation": "none"}, "Fajar": {"relation": "friend"}, "Gita": {"relation": "none"},
+                    "Indra": {"relation": "none"}, "Hadi": {"relation": "none"}},
+      "claims": [
+        {"id": "E1", "witness": "Eka", "type": "attribute", "subject": "Doni", "property": "jacketColor", "value": "red",
+         "source": "eyewitness", "observation_distance_m": 5, "confidence": "sure", "text": "The man who took the phone wore a red jacket."},
+        {"id": "E2", "witness": "Eka", "type": "seen_at", "subject": "Doni", "place": "Store", "time": "19:35-19:45",
+         "source": "eyewitness", "observation_distance_m": 5, "confidence": "sure", "text": "Doni was at my counter some time between 19:35 and 19:45."},
+        {"id": "F1", "witness": "Fajar", "type": "attribute", "subject": "Doni", "property": "jacketColor", "value": "blue",
+         "source": "eyewitness", "confidence": "sure", "text": "Doni wore his blue jacket the whole evening."},
+        {"id": "F2", "witness": "Fajar", "type": "absent", "subject": "Doni", "place": "Mall",
+         "source": "eyewitness", "confidence": "sure", "text": "Doni never went to the mall that night."},
+        {"id": "F3", "witness": "Fajar", "type": "attribute", "subject": "Doni", "property": "jacketColor", "value": "red",
+         "source": "eyewitness", "confidence": "think", "text": "(second interview) He put on his red jacket before dinner, I think."},
+        {"id": "G1", "witness": "Gita", "type": "seen_at", "subject": "Doni", "place": "Entrance", "time": "19:30",
+         "source": "cctv", "text": "Entrance camera shows Doni walking in at 19:30."},
+        {"id": "I1", "witness": "Indra", "type": "seen_at", "subject": "Doni", "place": "Parking", "time": "19:50", "view": "clear",
+         "source": "eyewitness", "observation_distance_m": 60, "confidence": "think", "text": "I saw Doni's face clearly in the parking lot at 19:50."},
+        {"id": "H1", "witness": "Hadi", "type": "condition", "place": "Parking", "condition": "dark", "time": "19:30-20:30",
+         "source": "record", "text": "Maintenance log: parking lights off from 19:30 to 20:30."}
+      ],
+      "expected_conflict_pairs": [["E1", "F1"], ["F1", "F3"], ["E2", "F2"], ["F2", "G1"], ["F2", "I1"], ["H1", "I1"]],
+      "expected_false_claims": ["F1", "F2", "I1"],
+      "expected_verdicts": {"Eka": "consistent", "Fajar": "lying", "Gita": "consistent", "Indra": "mistaken", "Hadi": "consistent"}
+    },
+    {
+      "case_id": "quiet_evening",
+      "title": "A Quiet Evening (no contradictions)",
+      "roads": [["Library", "Cafe", 1200], ["Cafe", "Gym", 800]],
+      "subjects": {"Lia": {"mode": "walk"}},
+      "witnesses": {"Maya": {"relation": "none"}, "Nico": {"relation": "friend"}, "Oki": {"relation": "none"}},
+      "claims": [
+        {"id": "L1", "witness": "Maya", "type": "seen_at", "subject": "Lia", "place": "Library", "time": "18:00-18:30",
+         "source": "eyewitness", "observation_distance_m": 10, "confidence": "sure", "text": "Lia studied in the library from 18:00 to 18:30."},
+        {"id": "L2", "witness": "Nico", "type": "seen_at", "subject": "Lia", "place": "Cafe", "time": "19:00",
+         "source": "eyewitness", "observation_distance_m": 5, "confidence": "sure", "text": "Lia met me at the cafe at 19:00."},
+        {"id": "L3", "witness": "Maya", "type": "attribute", "subject": "Lia", "property": "carriedItem", "value": "laptop",
+         "source": "eyewitness", "observation_distance_m": 10, "confidence": "sure", "text": "She had her laptop with her."},
+        {"id": "L4", "witness": "Oki", "type": "attribute", "subject": "Lia", "property": "carriedItem", "value": "umbrella",
+         "source": "eyewitness", "observation_distance_m": 20, "confidence": "think", "text": "She was carrying an umbrella."},
+        {"id": "L5", "witness": "Oki", "type": "absent", "subject": "Lia", "place": "Gym",
+         "source": "eyewitness", "confidence": "sure", "text": "Lia did not come to the gym that night."}
+      ],
+      "expected_conflict_pairs": [],
+      "expected_false_claims": [],
+      "expected_verdicts": {"Maya": "consistent", "Nico": "consistent", "Oki": "consistent"}
     }
   ]
 }

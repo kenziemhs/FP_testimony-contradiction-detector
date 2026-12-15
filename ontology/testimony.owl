@@ -1,41 +1,98 @@
 <?xml version="1.0"?>
+<!--
+  Testimony ontology (TBox). The detector loads this file at run time with
+  rdflib and queries it with SPARQL:
+    * claim types allowed in a case       = subclasses of :Claim
+    * attribute properties allowed        = sub-properties of :hasAttribute
+    * which attributes can hold only ONE value (rule R3) = owl:FunctionalProperty
+    * evidence source types allowed       = individuals of :SourceType
+    * witness relations allowed           = individuals of :WitnessRelation
+  Each analysed case is exported back as RDF (output/rdf/<case>.ttl) using
+  these classes and properties, so it can be opened in Protege.
+-->
 <rdf:RDF xmlns="https://example.org/testimony#"
      xml:base="https://example.org/testimony"
      xmlns:owl="http://www.w3.org/2002/07/owl#"
      xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-     xmlns:xml="http://www.w3.org/XML/1998/namespace"
      xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
      xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
   <owl:Ontology rdf:about="https://example.org/testimony"/>
 
+  <!-- ===================== Classes ===================== -->
   <owl:Class rdf:about="#Case"/>
   <owl:Class rdf:about="#Person"/>
   <owl:Class rdf:about="#Witness"><rdfs:subClassOf rdf:resource="#Person"/></owl:Class>
   <owl:Class rdf:about="#Location"/>
   <owl:Class rdf:about="#Event"/>
   <owl:Class rdf:about="#TimeInterval"/>
-  <owl:Class rdf:about="#Claim"/>
   <owl:Class rdf:about="#Conflict"/>
+  <owl:Class rdf:about="#SourceType"/>
+  <owl:Class rdf:about="#WitnessRelation"/>
 
+  <owl:Class rdf:about="#Claim"/>
+  <owl:Class rdf:about="#SightingClaim"><rdfs:subClassOf rdf:resource="#Claim"/>
+    <rdfs:comment>A person was seen at a place (time optional, exact or a range).</rdfs:comment></owl:Class>
+  <owl:Class rdf:about="#AbsenceClaim"><rdfs:subClassOf rdf:resource="#Claim"/>
+    <rdfs:comment>A person was NOT at a place (time optional; no time = the whole day).</rdfs:comment></owl:Class>
+  <owl:Class rdf:about="#AttributeClaim"><rdfs:subClassOf rdf:resource="#Claim"/>
+    <rdfs:comment>A person had some attribute, e.g. wore a red jacket. No time needed.</rdfs:comment></owl:Class>
+  <owl:Class rdf:about="#ConditionClaim"><rdfs:subClassOf rdf:resource="#Claim"/>
+    <rdfs:comment>A place had a condition, e.g. the lights were off.</rdfs:comment></owl:Class>
+  <owl:AllDisjointClasses>
+    <owl:members rdf:parseType="Collection">
+      <rdf:Description rdf:about="#SightingClaim"/><rdf:Description rdf:about="#AbsenceClaim"/>
+      <rdf:Description rdf:about="#AttributeClaim"/><rdf:Description rdf:about="#ConditionClaim"/>
+    </owl:members>
+  </owl:AllDisjointClasses>
+
+  <!-- Result classes written by the detector -->
+  <owl:Class rdf:about="#LikelyFalseClaim"><rdfs:subClassOf rdf:resource="#Claim"/></owl:Class>
+  <owl:Class rdf:about="#LikelyLiar"><rdfs:subClassOf rdf:resource="#Witness"/></owl:Class>
+  <owl:Class rdf:about="#LikelyMistaken"><rdfs:subClassOf rdf:resource="#Witness"/></owl:Class>
+  <owl:Class rdf:about="#ConsistentWitness"><rdfs:subClassOf rdf:resource="#Witness"/></owl:Class>
+
+  <!-- ===================== Object properties ===================== -->
   <owl:ObjectProperty rdf:about="#hasClaim"><rdfs:domain rdf:resource="#Case"/><rdfs:range rdf:resource="#Claim"/></owl:ObjectProperty>
   <owl:ObjectProperty rdf:about="#madeBy"><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="#Witness"/></owl:ObjectProperty>
   <owl:ObjectProperty rdf:about="#aboutPerson"><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="#Person"/></owl:ObjectProperty>
   <owl:ObjectProperty rdf:about="#atLocation"><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="#Location"/></owl:ObjectProperty>
   <owl:ObjectProperty rdf:about="#describesEvent"><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="#Event"/></owl:ObjectProperty>
   <owl:ObjectProperty rdf:about="#duringInterval"><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="#TimeInterval"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#hasSource"><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="#SourceType"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#hasRelation"><rdfs:domain rdf:resource="#Witness"/><rdfs:range rdf:resource="#WitnessRelation"/></owl:ObjectProperty>
   <owl:ObjectProperty rdf:about="#conflictsWith"><rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="#Claim"/></owl:ObjectProperty>
   <owl:ObjectProperty rdf:about="#partOf"><rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/><rdfs:domain rdf:resource="#Location"/><rdfs:range rdf:resource="#Location"/></owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#roadTo"><rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/><rdfs:domain rdf:resource="#Location"/><rdfs:range rdf:resource="#Location"/></owl:ObjectProperty>
 
-  <owl:DatatypeProperty rdf:about="#claimTime"><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/></owl:DatatypeProperty>
+  <!-- ===================== Attribute properties (for AttributeClaim) ===================== -->
+  <owl:DatatypeProperty rdf:about="#hasAttribute"><rdfs:domain rdf:resource="#Person"/></owl:DatatypeProperty>
+  <!-- Functional: a person has only one value at a time, so two different values conflict (rule R3) -->
+  <owl:DatatypeProperty rdf:about="#jacketColor"><rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/><rdfs:subPropertyOf rdf:resource="#hasAttribute"/></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="#shirtColor"><rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/><rdfs:subPropertyOf rdf:resource="#hasAttribute"/></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="#hairStyle"><rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/><rdfs:subPropertyOf rdf:resource="#hasAttribute"/></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="#vehicle"><rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/><rdfs:subPropertyOf rdf:resource="#hasAttribute"/></owl:DatatypeProperty>
+  <!-- Not functional: a person can carry several items, so different values do NOT conflict -->
+  <owl:DatatypeProperty rdf:about="#carriedItem"><rdfs:subPropertyOf rdf:resource="#hasAttribute"/></owl:DatatypeProperty>
+
+  <!-- ===================== Data properties ===================== -->
   <owl:DatatypeProperty rdf:about="#claimText"><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/></owl:DatatypeProperty>
-  <owl:DatatypeProperty rdf:about="#minimumTravelMinutes"><rdfs:domain rdf:resource="#Location"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="#timeFrom"><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="#timeTo"><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="#observationDistanceMeters"><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="#reliability"><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="#falseProbability"><rdfs:domain rdf:resource="#Claim"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="#roadMeters"><rdfs:domain rdf:resource="#Location"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/></owl:DatatypeProperty>
+  <owl:DatatypeProperty rdf:about="#verdictReason"><rdfs:domain rdf:resource="#Witness"/><rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/></owl:DatatypeProperty>
 
-  <owl:NamedIndividual rdf:about="#MissingLaptopCase"><rdf:type rdf:resource="#Case"/><hasClaim rdf:resource="#AniClaim"/><hasClaim rdf:resource="#CiciClaim"/></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#Ani"><rdf:type rdf:resource="#Witness"/></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#Cici"><rdf:type rdf:resource="#Witness"/></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#Budi"><rdf:type rdf:resource="#Person"/></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#Cafe"><rdf:type rdf:resource="#Location"/></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#Office"><rdf:type rdf:resource="#Location"/></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#AniClaim"><rdf:type rdf:resource="#Claim"/><madeBy rdf:resource="#Ani"/><aboutPerson rdf:resource="#Budi"/><atLocation rdf:resource="#Cafe"/><claimTime rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1200</claimTime><claimText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ani saw Budi at the cafe.</claimText></owl:NamedIndividual>
-  <owl:NamedIndividual rdf:about="#CiciClaim"><rdf:type rdf:resource="#Claim"/><madeBy rdf:resource="#Cici"/><aboutPerson rdf:resource="#Budi"/><atLocation rdf:resource="#Office"/><claimTime rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1210</claimTime><claimText rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cici saw Budi at the office.</claimText></owl:NamedIndividual>
+  <!-- ===================== Controlled vocabularies ===================== -->
+  <owl:NamedIndividual rdf:about="#cctv"><rdf:type rdf:resource="#SourceType"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#record"><rdf:type rdf:resource="#SourceType"/><rdfs:comment>A written log, receipt or maintenance record.</rdfs:comment></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#eyewitness"><rdf:type rdf:resource="#SourceType"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#hearsay"><rdf:type rdf:resource="#SourceType"/></owl:NamedIndividual>
+
+  <owl:NamedIndividual rdf:about="#none"><rdf:type rdf:resource="#WitnessRelation"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#friend"><rdf:type rdf:resource="#WitnessRelation"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#relative"><rdf:type rdf:resource="#WitnessRelation"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#rival"><rdf:type rdf:resource="#WitnessRelation"/></owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#suspect"><rdf:type rdf:resource="#WitnessRelation"/><rdfs:comment>The witness is the suspect speaking about themself.</rdfs:comment></owl:NamedIndividual>
 </rdf:RDF>
