@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+import ontology
 from detector import analyze
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,6 +62,9 @@ class Handler(BaseHTTPRequestHandler):
         route = urlparse(self.path).path
         if route == "/api/cases":
             return self.send_json({"cases": load_cases()})
+        if route == "/api/schema":  # dropdown options come straight from the ontology
+            s = ontology.schema()
+            return self.send_json({k: sorted(s[k]) for k in ("attribute_properties", "source_types", "relations")})
         if route == "/":
             content = HTML_FILE.read_bytes()
             self.send_response(200)

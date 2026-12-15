@@ -43,6 +43,20 @@ table{width:100%;border-collapse:collapse;font:12px Arial,sans-serif}td,th{borde
 .note{font:12px/1.5 Arial,sans-serif;color:var(--muted)}
 .error{color:var(--red);font:13px Arial,sans-serif}
 details summary{font:700 15px Arial,sans-serif;color:var(--teal);cursor:pointer;margin:8px 0}
+#form input,#form select{font:13px Arial,sans-serif;padding:7px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;width:100%}
+#form h3{font:700 14px Arial,sans-serif;margin:18px 0 6px}
+.row{display:grid;gap:6px;align-items:end;border-top:1px solid var(--line);padding:8px 0}
+.row small{display:block;font:11px Arial,sans-serif;color:var(--muted);margin-bottom:2px}
+.st{grid-template-columns:repeat(4,minmax(0,1fr))}
+.st .x{justify-self:end;width:36px}
+.rd{grid-template-columns:1fr 1fr 140px 32px}
+.in{grid-template-columns:1fr 1fr 32px}
+.st{background:#fff;padding:8px;margin-bottom:8px;border:1px solid var(--line);border-radius:4px}
+.x{background:transparent;color:var(--red);border:1px solid var(--line);padding:6px 0}
+.st .f{display:none}
+.st[data-t=seen_at] .f-seen,.st[data-t=absent] .f-absent,.st[data-t=attribute] .f-attr,.st[data-t=condition] .f-cond{display:block}
+.st[data-t=condition] .f-who{display:none}
+@media(max-width:860px){.st{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.grid,.controls{grid-template-columns:1fr}}
 </style>
 </head>
@@ -56,16 +70,29 @@ details summary{font:700 15px Arial,sans-serif;color:var(--teal);cursor:pointer;
   <div class="controls">
     <div><label for="case">Case</label><select id="case"></select></div>
     <button id="run">Analyze case</button>
-    <button id="edit" class="secondary">Edit as JSON</button>
+    <button id="newcase" class="secondary">+ New case</button>
   </div>
   <div class="pipeline" id="pipeline"></div>
   <p class="error" id="err"></p>
 
-  <details id="editor"><summary>Case JSON (edit, then Analyze or Save)</summary>
-    <p class="note">Claim types: <b>seen_at</b> (place, optional time "20:00" or "19:50-20:10", optional "view":"clear"), <b>absent</b> (not at a place), <b>attribute</b> (property + value, e.g. jacketColor), <b>condition</b> (a place is "dark" or "lit"). Weights come from <b>source</b> (cctv, record, eyewitness, hearsay), <b>observation_distance_m</b>, <b>confidence</b> (sure, think, unsure) and the witness <b>relation</b> (none, friend, relative, rival, suspect). Distances: <b>roads</b> [placeA, placeB, metres].</p>
-    <textarea id="json"></textarea>
-    <p><button id="runjson">Analyze this JSON</button> <button id="save" class="secondary">Save as new case</button></p>
-  </details>
+  <section id="form" class="panel" hidden>
+    <h2>New case</h2>
+    <p class="note">Fill in what the witnesses said. Time is optional: leave it empty if the witness did not say when. The dropdown options come from the ontology.</p>
+    <label>Case title</label><input id="f-title" placeholder="e.g. The Stolen Bike">
+    <h3>Statements</h3>
+    <div id="f-statements"></div>
+    <button class="secondary" type="button" id="add-st">+ Add statement</button>
+    <h3>Roads between places <span class="note">(distance in metres, used for travel time)</span></h3>
+    <div id="f-roads"></div>
+    <button class="secondary" type="button" id="add-road">+ Add road</button>
+    <h3>Places inside other places <span class="note">(e.g. Store is inside Mall)</span></h3>
+    <div id="f-inside"></div>
+    <button class="secondary" type="button" id="add-in">+ Add place</button>
+    <h3>The person travels by</h3>
+    <select id="f-mode" style="max-width:220px"><option value="walk">walking</option><option value="run">running</option><option value="motorbike">motorbike</option><option value="car">car</option></select>
+    <p style="margin-top:16px"><button type="button" id="f-analyze">Analyze</button> <button type="button" class="secondary" id="f-save">Save case to the list</button> <button type="button" class="secondary" id="f-copy">Fill from the selected case</button> <button type="button" class="secondary" id="f-cancel">Close</button></p>
+    <datalist id="dl-w"></datalist><datalist id="dl-p"></datalist><datalist id="dl-pl"></datalist>
+  </section>
 
   <div id="result"></div>
 </main>
@@ -131,29 +158,166 @@ async function analyze(body) {
 function current() { return cases.find(c => c.case_id === $("case").value); }
 
 async function load(selectId) {
-  if (OFFLINE) { for (const id of ["edit", "save", "runjson"]) $(id).style.display = "none"; $("editor").style.display = "none"; }
   const data = OFFLINE ? {cases: window.OFFLINE_DATA.cases} : await (await fetch("/api/cases")).json();
   cases = data.cases;
   $("case").innerHTML = cases.map(c => `<option value="${esc(c.case_id)}">${esc(c.title)}</option>`).join("");
   if (selectId) $("case").value = selectId;
-  $("json").value = JSON.stringify(current(), null, 2);
 }
 
-$("case").onchange = () => { $("result").innerHTML = ""; $("json").value = JSON.stringify(current(), null, 2); };
+$("case").onchange = () => { $("result").innerHTML = ""; };
 $("run").onclick = () => analyze(current());
-$("edit").onclick = () => { $("editor").open = !$("editor").open; };
-$("runjson").onclick = () => { try { analyze(JSON.parse($("json").value)); } catch (e) { $("err").textContent = "JSON error: " + e.message; } };
-$("save").onclick = async () => {
+
+// ------------------------------------------------------------------ new-case form (no JSON needed)
+let schema = {attribute_properties: ["jacketColor"], source_types: ["eyewitness"], relations: ["none"]};
+const words = s => s.replace(/([A-Z])/g, " $1").toLowerCase();
+const opts = (list, label = x => x) => list.map(v => `<option value="${esc(v)}">${esc(label(v))}</option>`).join("");
+const relLabel = {none: "no relation", friend: "friend", relative: "family", rival: "rival / enemy", suspect: "is the person themself"};
+const srcLabel = {eyewitness: "eyewitness", cctv: "CCTV camera", record: "written record / log", hearsay: "heard from someone else"};
+const typeLabel = {seen_at: "saw the person at a place", absent: "says the person was NOT at a place",
+  attribute: "describes the person", condition: "describes a place (dark / lit)"};
+
+function stRow(s = {}) {
+  const d = document.createElement("div");
+  d.className = "row st"; d.dataset.t = s.type || "seen_at";
+  d.innerHTML = `
+    <label><small>Witness name</small><input class="w" list="dl-w" value="${esc(s.witness)}"></label>
+    <label><small>Witness relation to the person</small><select class="rel">${opts(schema.relations, r => relLabel[r] || r)}</select></label>
+    <label><small>The witness...</small><select class="type">${opts(Object.keys(typeLabel), t => typeLabel[t])}</select></label>
+    <label class="f-who"><small>Person</small><input class="subj" list="dl-p" value="${esc(s.subject)}"></label>
+    <label class="f f-seen f-absent f-cond"><small>Place</small><input class="place" list="dl-pl" value="${esc(s.place)}"></label>
+    <label class="f f-seen f-absent f-cond"><small>Time (optional)</small><input class="time" placeholder="20:00 or 19:50-20:10" value="${esc(s.time)}"></label>
+    <label class="f f-seen"><small>How well they saw</small><select class="view"><option value="">normal</option><option value="clear">saw the face clearly</option></select></label>
+    <label class="f f-attr"><small>Describes</small><select class="prop">${opts(schema.attribute_properties, words)}</select></label>
+    <label class="f f-attr"><small>Value</small><input class="val" placeholder="e.g. red" value="${esc(s.value)}"></label>
+    <label class="f f-cond"><small>Condition</small><select class="cond"><option value="dark">dark</option><option value="lit">lit</option></select></label>
+    <label><small>Source</small><select class="src">${opts(schema.source_types, x => srcLabel[x] || x)}</select></label>
+    <label><small>Distance from the person (m)</small><input class="dist" type="number" min="0" placeholder="optional" value="${esc(s.observation_distance_m)}"></label>
+    <label><small>Confidence</small><select class="conf"><option value="sure">sure</option><option value="think">"I think"</option><option value="unsure">not sure</option></select></label>
+    <label style="grid-column:span 3"><small>What they said (optional)</small><input class="txt" value="${esc(s.text)}"></label>
+    <button type="button" class="x" title="Remove">✕</button>`;
+  const set = (cls, v) => { if (v !== undefined && v !== null && v !== "") d.querySelector(cls).value = v; };
+  set(".rel", s.relation); set(".type", s.type); set(".view", s.view); set(".prop", s.property);
+  set(".cond", s.condition); set(".src", s.source || "eyewitness"); set(".conf", s.confidence);
+  d.querySelector(".type").onchange = e => { d.dataset.t = e.target.value; };
+  d.querySelector(".x").onclick = () => { d.remove(); lists(); };
+  d.oninput = lists;
+  $("f-statements").appendChild(d);
+}
+
+function pairRow(box, cls, a = "", b = "", m = "") {
+  const d = document.createElement("div");
+  d.className = "row " + cls;
+  if (cls === "rd") d.innerHTML = `<label><small>From</small><input class="a" list="dl-pl" value="${esc(a)}"></label>
+    <label><small>To</small><input class="b" list="dl-pl" value="${esc(b)}"></label>
+    <label><small>Distance (metres)</small><input class="m" type="number" min="1" value="${esc(m)}"></label>
+    <button type="button" class="x" title="Remove">✕</button>`;
+  else d.innerHTML = `<label><small>Place</small><input class="a" list="dl-pl" value="${esc(a)}"></label>
+    <label><small>is inside</small><input class="b" list="dl-pl" value="${esc(b)}"></label>
+    <button type="button" class="x" title="Remove">✕</button>`;
+  d.querySelector(".x").onclick = () => { d.remove(); lists(); };
+  d.oninput = lists;
+  $(box).appendChild(d);
+}
+
+// Autocomplete lists so names only have to be typed once.
+function lists() {
+  const vals = sel => [...new Set([...document.querySelectorAll(sel)].map(i => i.value.trim()).filter(Boolean))];
+  const fill = (id, arr) => { $(id).innerHTML = arr.map(v => `<option value="${esc(v)}">`).join(""); };
+  fill("dl-w", vals("#f-statements .w"));
+  fill("dl-p", vals("#f-statements .subj"));
+  fill("dl-pl", vals("#form .place, #form .a, #form .b"));
+}
+
+function hhmm(t) {
+  if (t === undefined || t === null || t === "") return "";
+  if (typeof t === "number") return hm(t);
+  if (Array.isArray(t)) return t.map(x => typeof x === "number" ? hm(x) : x).join("-");
+  return String(t);
+}
+
+function openForm(from) {
+  $("f-statements").innerHTML = $("f-roads").innerHTML = $("f-inside").innerHTML = "";
+  $("f-title").value = from ? from.title + " (edited)" : "";
+  $("f-mode").value = from ? (Object.values(from.subjects || {})[0] || {}).mode || "walk" : "walk";
+  if (from) {
+    for (const c of from.claims) stRow({...c, subject: c.subject || c.person, time: hhmm(c.time), text: c.text || c.event,
+      relation: ((from.witnesses || {})[c.witness] || {}).relation});
+    for (const [a, b, m] of from.roads || []) pairRow("f-roads", "rd", a, b, m);
+    for (const [k, v] of Object.entries(from.travel_minutes || {})) { const [a, b] = k.split("|"); pairRow("f-roads", "rd", a, b, v * 80); }
+    for (const [p, cfg] of Object.entries(from.places || {})) if (cfg.part_of) pairRow("f-inside", "in", p, cfg.part_of);
+  } else { stRow(); stRow(); pairRow("f-roads", "rd"); }
+  lists();
+  $("form").hidden = false; $("result").innerHTML = "";
+  $("form").scrollIntoView({behavior: "smooth"});
+}
+
+function readForm() {
+  const title = $("f-title").value.trim();
+  if (!title) throw new Error("Give the case a title.");
+  const rows = [...document.querySelectorAll("#f-statements .st")];
+  if (rows.length < 2) throw new Error("Add at least two statements.");
+  const witnesses = {}, subjects = {}, places = {}, claims = [];
+  rows.forEach((r, i) => {
+    const q = c => r.querySelector(c).value.trim();
+    const type = q(".type"), n = i + 1;
+    const c = {id: "S" + n, witness: q(".w"), type, source: q(".src"), confidence: q(".conf")};
+    if (!c.witness) throw new Error(`Statement ${n}: enter the witness name.`);
+    if (!(c.witness in witnesses)) witnesses[c.witness] = {relation: q(".rel")};
+    if (type !== "condition") {
+      c.subject = q(".subj");
+      if (!c.subject) throw new Error(`Statement ${n}: enter the person's name.`);
+      subjects[c.subject] = {mode: $("f-mode").value};
+    }
+    if (type !== "attribute") {
+      c.place = q(".place");
+      if (!c.place) throw new Error(`Statement ${n}: enter the place.`);
+      if (q(".time")) c.time = q(".time");
+    }
+    if (type === "seen_at" && q(".view")) c.view = q(".view");
+    if (type === "attribute") {
+      c.property = q(".prop"); c.value = q(".val");
+      if (!c.value) throw new Error(`Statement ${n}: enter what the witness described (e.g. red).`);
+    }
+    if (type === "condition") c.condition = q(".cond");
+    if (q(".dist")) c.observation_distance_m = Number(q(".dist"));
+    const when = c.time ? ` at ${c.time}` : "";
+    c.text = q(".txt") || (type === "seen_at" ? `Saw ${c.subject} at ${c.place}${when}.` : type === "absent" ? `${c.subject} was not at ${c.place}${when}.` : type === "attribute" ? `${c.subject}'s ${words(c.property)}: ${c.value}.` : `${c.place} was ${c.condition}${when}.`);
+    claims.push(c);
+  });
+  const roads = [...document.querySelectorAll("#f-roads .rd")].map(r => [r.querySelector(".a").value.trim(), r.querySelector(".b").value.trim(), Number(r.querySelector(".m").value)])
+    .filter(([a, b, m]) => a && b && m > 0);
+  for (const r of document.querySelectorAll("#f-inside .in")) {
+    const a = r.querySelector(".a").value.trim(), b = r.querySelector(".b").value.trim();
+    if (a && b) places[a] = {part_of: b};
+  }
+  return {title, subjects, witnesses, places, roads, claims};
+}
+
+$("newcase").onclick = () => openForm(null);
+$("add-st").onclick = () => { stRow(); lists(); };
+$("add-road").onclick = () => pairRow("f-roads", "rd");
+$("add-in").onclick = () => pairRow("f-inside", "in");
+$("f-cancel").onclick = () => { $("form").hidden = true; };
+$("f-copy").onclick = () => openForm(current());
+$("f-analyze").onclick = () => { try { analyze({...readForm(), case_id: "preview"}); } catch (e) { $("err").textContent = e.message; } };
+$("f-save").onclick = async () => {
   try {
-    const body = JSON.parse($("json").value); delete body.case_id;
-    if (!body.title || cases.some(c => c.title === body.title)) body.title = (body.title || "New case") + " (copy)";
+    const body = readForm();
+    if (cases.some(c => c.title === body.title)) throw new Error("A case with this title already exists. Choose another title.");
     const res = await fetch("/api/cases", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
+    $("form").hidden = true;
     await load(data.case.case_id); $("err").textContent = "";
+    analyze(current());
   } catch (e) { $("err").textContent = e.message; }
 };
-load();
+
+(async () => {
+  if (OFFLINE) { $("newcase").style.display = "none"; }
+  else { try { schema = await (await fetch("/api/schema")).json(); } catch (e) {} }
+  await load();
+})();
 </script>
 </body>
 </html>
